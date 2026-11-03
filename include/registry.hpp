@@ -1,0 +1,44 @@
+#pragma once
+#include "Arduino.h"
+#include "config.hpp"
+#include <string_view>
+#include <cstddef>
+#include "program.hpp"
+
+class Registry {
+private:
+    struct Entry { // holds name and pointer to a program
+        std::string_view name;
+        Program* program_ptr;
+    };
+    Entry entries[config::MAX_PROGRAMS];
+    size_t count = 0; // number of entries
+
+    // help program (nested class), needs access to entries
+    class Help : public Program {
+    private:
+        Registry& self; // inner class holds reference to outer instance
+
+    public:
+        explicit Help(Registry& registry, Stream& s) :
+            Program{s},       // call superclass constructor
+            self{registry} {} // assign outer instance
+        const char* getUsage() const override;
+        void handle(size_t argc, const char* const* argv) override;
+    };
+
+    Help help; // outer class holds reference to inner instance
+
+public:
+    // constructor
+    explicit Registry(Stream& s) :
+        help(*this, s) {
+        add("help", help); // register help
+    }
+
+    // add a program. returns true if added else false (too many programs)
+    bool add(std::string_view name, Program& program);
+
+    // returns pointer to program with name, or nullptr if not found
+    Program* find(std::string_view name) const;
+};

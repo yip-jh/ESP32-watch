@@ -1,7 +1,9 @@
 #include <Arduino.h>
 #include "shell.hpp"
+#include "registry.hpp"
 
 Shell shell{Serial};
+Registry registry{Serial};
 
 void setup() {
     Serial.begin(config::SERIAL_BAUD);
@@ -12,17 +14,19 @@ void setup() {
 void loop() {
     shell.poll();
     if (shell.isReady()) {
-        int count = shell.getCount();
+        const int count = shell.getCount();
+        const char* const* argv = shell.getArgs();
         if (count < 0) {
             Serial.println("too long or too many arguments");
         } else if (count > 0) {
-            // process command
-            Serial.printf("arg count: %i\n", count);
-            for (int i = 0; i < count; ++i) {
-                Serial.printf("arg %i: %s\n", i + 1, shell.getArgs()[i]);
+            Program* program = registry.find(argv[0]);
+            if (program != nullptr) {
+                program->handle(count, argv);
+            } else {
+                Serial.printf("unknown command: %s\n", argv[0]);
             }
         }
-        shell.reset();
+        shell.finish();
         Serial.print(config::SHELL_PROMPT);
     }
 }
