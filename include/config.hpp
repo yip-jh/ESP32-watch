@@ -10,4 +10,9 @@ namespace config {
     constexpr const char* SHELL_PROMPT = "> ";
 
     constexpr size_t MAX_PROGRAMS = 16;
+
+    constexpr char* WIFI_SSID = "TEST_NETWORK";
+    constexpr char* WIFI_PASSWORD = "TEST_12345678";
+    constexpr unsigned long WIFI_TIMEOUT_MS = 5 * 1000; // 5 seconds
+    constexpr unsigned long WIFI_RETRY_MS = 30 * 1000;  // 30 seconds
 }

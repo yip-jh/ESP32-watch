@@ -49,7 +49,7 @@ void Shell::poll() {
                 }
 
                 args[count++] = tok;
-                tok = strtok(nullptr, " \t");
+                tok = strtok(nullptr, whitespace);
             }
 
             if (count == 0) {

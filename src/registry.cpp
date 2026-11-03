@@ -23,7 +23,7 @@ Program* Registry::find(std::string_view name) const {
 void Registry::Help::handle(size_t argc, const char* const* argv) {
     if (argc == 1) {
         // list all commands
-        Serial.println("available commands:");
+        Serial.println("[HELP] available commands:");
         for (size_t i = 0; i < self.count; ++i) {
             stream.print("  ");
             stream.println(self.entries[i].program_ptr->getUsage());
@@ -34,7 +34,7 @@ void Registry::Help::handle(size_t argc, const char* const* argv) {
         if (target != nullptr) {
             stream.println(target->getUsage());
         } else {
-            stream.printf("command not found: %s\n", argv[1]);
+            stream.printf("[HELP] command not found: %s\n", argv[1]);
         }
     }
 }
