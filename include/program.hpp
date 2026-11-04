@@ -2,7 +2,7 @@
 #include "Arduino.h"
 #include <cstddef>
 
-// interface for any program, must handle commands and hold a stream
+// Interface for any program. Must hold a `Stream&` and implement `getUsage()` and `handle(argc, argv)`.
 class Program {
 protected:
     Stream& stream; // for output

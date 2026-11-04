@@ -3,7 +3,7 @@
 #include "Arduino.h"
 #include <cstdint>
 
-// continually processes and parses stream input into tokenized char* arguments in an array
+// Continually processes and parses stream input into tokenized char* arguments in an array.
 class Shell {
 private:
     Stream& stream; // input/output stream

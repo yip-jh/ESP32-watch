@@ -2,19 +2,32 @@
 #include "config.hpp"
 #include <WiFi.h>
 
-void WiFiConnection::retry() {
-    stream.println("[WIFI] Retrying connection...");
-    WiFi.disconnect(true);
-    WiFi.begin(config::WIFI_SSID, config::WIFI_PASSWORD);
-    last = millis();
-    state = CONNECTING;
+void WiFiConnection::init() {
+    WiFi.mode(WIFI_STA);          // set wifi mode
+    WiFi.persistent(false);       // store WiFi config in SDK flash area
+    WiFi.setAutoReconnect(false); // disable automatic reconnection
+}
+
+void WiFiConnection::connect() {
+    if (state == NOT_CONNECTED) {
+        WiFi.begin(config::WIFI_SSID, config::WIFI_PASSWORD);
+        start = millis();
+        state = CONNECTING;
+    }
+}
+
+void WiFiConnection::disconnect() {
+    if (state == CONNECTING || state == CONNECTED) {
+        WiFi.disconnect();
+        state = NOT_CONNECTED;
+        stream.println("[WIFI] Disconnected");
+    }
 }
 
 void WiFiConnection::timeout() {
-    stream.printf("[WIFI] Connection timed out, retrying in %lu seconds...\n", config::WIFI_RETRY_MS / 1000);
-    WiFi.disconnectAsync();
-    last = millis();
+    WiFi.disconnect();
     state = NOT_CONNECTED;
+    stream.println("[WIFI] Connection attempt timed out");
 }
 
 WiFiConnection::State WiFiConnection::getState() const {
@@ -22,53 +35,34 @@ WiFiConnection::State WiFiConnection::getState() const {
 }
 
 void WiFiConnection::update() {
-    if (state == INIT) {
-        WiFi.mode(WIFI_STA);                                  // set wifi mode
-        WiFi.persistent(false);                               // store WiFi config in SDK flash area
-        WiFi.setAutoReconnect(false);                         // disable automatic reconnection
-        WiFi.begin(config::WIFI_SSID, config::WIFI_PASSWORD); // begin
-        last = millis();
-        state = CONNECTING;
-    }
-
-    else if (state == NOT_CONNECTED) {
-        // auto retry
-        unsigned long now = millis();
-        if (now - last >= config::WIFI_RETRY_MS) {
-            retry();
-        }
-    }
-
-    else if (state == CONNECTING) {
-        auto status = WiFi.status();
-
-        // case 1: connection successful
-        if (status == WL_CONNECTED) {
+    if (state == CONNECTING) {
+        // case: connection successful
+        if (WiFi.status() == WL_CONNECTED) {
             stream.println("[WIFI] Connected");
             state = CONNECTED;
             return;
         }
 
-        // case 2: timeout
+        // case: timeout
         unsigned long now = millis();
-        if (now - last >= config::WIFI_TIMEOUT_MS) {
+        if (now - start >= config::WIFI_TIMEOUT_MS) {
             timeout();
         }
     }
 
     else if (state == CONNECTED) {
-        // check for broken connection
+        // monitor for broken connection
         if (WiFi.status() != WL_CONNECTED) {
             stream.println("[WIFI] Connection lost");
-            last = millis();
             state = NOT_CONNECTED;
         }
     }
-    // else FAILED, wait for manual retry
+
+    // NOT CONNECTED: idle
 }
 
 const char* WiFiConnection::getUsage() const {
-    return "wifi [state|ip|rssi|retry]";
+    return "wifi [state|connect|disconnect|ip|rssi]";
 }
 
 void WiFiConnection::handle(size_t argc, const char* const* argv) {
@@ -76,10 +70,23 @@ void WiFiConnection::handle(size_t argc, const char* const* argv) {
         stream.printf("usage: %s\n", getUsage());
     } else {
         std::string_view flag = argv[1];
+
+        // state
         if (flag == "state") {
-            stream.printf("%s\n", toString(state).data());
+            stream.printf("[WIFI] State: %s\n", toString(state).data());
         }
 
+        // connect
+        else if (flag == "connect") {
+            connect();
+        }
+
+        // disconnect
+        else if (flag == "disconnect") {
+            disconnect();
+        }
+
+        // ip
         else if (flag == "ip") {
             if (state == CONNECTED) {
                 stream.print("IP: ");
@@ -89,19 +96,17 @@ void WiFiConnection::handle(size_t argc, const char* const* argv) {
             }
         }
 
+        // rssi
         else if (flag == "rssi") {
             if (state == CONNECTED) {
                 stream.print("RSSI: ");
                 stream.println(WiFi.RSSI());
             } else {
-                stream.print("[WIFI] No connection");
+                stream.println("[WIFI] No connection");
             }
         }
 
-        else if (flag == "retry") {
-            retry();
-        }
-
+        // default
         else {
             stream.printf("[WIFI] Unknown flag \"%s\"\n", flag.data());
         }

@@ -5,7 +5,8 @@
 #include <cstddef>
 #include "program.hpp"
 
-// stores names and program pointers for dispatch
+// Stores the names and pointers to each program for dispatching.
+// Contains a built-in `Help` program.
 class Registry {
 private:
     struct Entry { // holds name and pointer to a program

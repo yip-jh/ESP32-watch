@@ -10,6 +10,9 @@ Registry registry{Serial};
 void setup() {
     Serial.begin(config::SERIAL_BAUD);
 
+    // initialize programs
+    connection.init();
+
     // register programs
     registry.add("wifi", connection);
 
