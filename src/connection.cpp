@@ -6,18 +6,18 @@ void WiFiConnection::retry() {
     WiFi.mode(WIFI_STA); // set wifi mode
     WiFi.begin(config::WIFI_SSID, config::WIFI_PASSWORD);
     start = millis();
-    state = CONNECTING;
+    state = State::CONNECTING;
 }
 
 void WiFiConnection::timeout() {
     WiFi.disconnect(true);
     last = millis();
-    state = NOT_CONNECTED;
+    state = State::NOT_CONNECTED;
 }
 
 void WiFiConnection::disconnect() {
     WiFi.disconnect(true);
-    state = NOT_CONNECTED;
+    state = State::NOT_CONNECTED;
 }
 
 void WiFiConnection::init() {
@@ -63,7 +63,7 @@ WiFiConnection::State WiFiConnection::getState() const {
 
 void WiFiConnection::update() {
     unsigned long now = millis();
-    if (state == NOT_CONNECTED) {
+    if (state == State::NOT_CONNECTED) {
         // retry if there are clients
         if (clientCount > 0) {
             if (now - last >= config::WIFI_RETRY_MS) {
@@ -73,11 +73,11 @@ void WiFiConnection::update() {
         }
     }
 
-    else if (state == CONNECTING) {
+    else if (state == State::CONNECTING) {
         // case: connection successful
         if (WiFi.status() == WL_CONNECTED) {
             stream.println("[WIFI] Connected");
-            state = CONNECTED;
+            state = State::CONNECTED;
         }
 
         // case: no more interest
@@ -94,11 +94,11 @@ void WiFiConnection::update() {
         }
     }
 
-    else if (state == CONNECTED) {
+    else if (state == State::CONNECTED) {
         // case: connection broken
         if (WiFi.status() != WL_CONNECTED) {
             stream.println("[WIFI] Connection lost");
-            state = NOT_CONNECTED;
+            state = State::NOT_CONNECTED;
         }
 
         // case: no more interest
@@ -144,7 +144,7 @@ void WiFiConnection::handle(size_t argc, const char* const* argv) {
 
         // ip
         else if (flag == "ip") {
-            if (state == CONNECTED) {
+            if (state == State::CONNECTED) {
                 stream.print("IP: ");
                 stream.println(WiFi.localIP());
             } else {
@@ -154,7 +154,7 @@ void WiFiConnection::handle(size_t argc, const char* const* argv) {
 
         // rssi
         else if (flag == "rssi") {
-            if (state == CONNECTED) {
+            if (state == State::CONNECTED) {
                 stream.print("RSSI: ");
                 stream.println(WiFi.RSSI());
             } else {

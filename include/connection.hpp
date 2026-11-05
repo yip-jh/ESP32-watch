@@ -8,14 +8,14 @@
 // `init()` must be called before use.
 class WiFiConnection : public Program {
 public:
-    enum State {
+    enum class State {
         NOT_CONNECTED, // not connected
         CONNECTING,    // attempting connection
         CONNECTED,     // currently connected
     };
 
 private:
-    State state = NOT_CONNECTED;
+    State state = State::NOT_CONNECTED;
     unsigned long start = 0;                    // connection attempt start time, for timeout
     unsigned long last = 0;                     // time of last connection attempt failure, for retry
     Program* clients[config::WIFI_MAX_CLIENTS]; // holds pointers to client programs
@@ -44,11 +44,11 @@ public:
     static constexpr std::string_view toString(State state) {
         // constexpr functions must be in the header file
         switch (state) {
-            case NOT_CONNECTED:
+            case State::NOT_CONNECTED:
                 return "Not connected";
-            case CONNECTING:
+            case State::CONNECTING:
                 return "Connecting";
-            case CONNECTED:
+            case State::CONNECTED:
                 return "Connected";
         }
         return "Unknown";

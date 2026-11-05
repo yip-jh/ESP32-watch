@@ -25,22 +25,27 @@ void setup() {
 void loop() {
     connection.update();
 
-    shell.poll();
-    Shell::State shellState = shell.getState();
-    if (shellState != Shell::IDLE) {
-        if (shellState == Shell::READY) {
-            const size_t count = shell.getCount();
+    Shell::Result res = shell.poll();
+
+    switch (shell.poll()) {
+        case Shell::Result::NONE:
+            break;
+
+        case Shell::Result::VALID: {
+            const size_t argCount = shell.getArgCount();
             const char* const* argv = shell.getArgs();
             Program* program = registry.find(argv[0]);
             if (program != nullptr) {
-                program->handle(count, argv);
+                program->handle(argCount, argv);
             } else {
                 Serial.printf("[SHELL] Unknown command: %s\n", argv[0]);
             }
-        } else if (shellState == Shell::REJECTED) {
+            Serial.print(config::SHELL_PROMPT);
+        } break;
+
+        case Shell::Result::REJECTED: {
             Serial.println("[SHELL] Command too long or too many arguments");
-        }
-        shell.finish();
-        Serial.print(config::SHELL_PROMPT);
+            Serial.print(config::SHELL_PROMPT);
+        } break;
     }
 }

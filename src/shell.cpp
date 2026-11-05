@@ -10,11 +10,8 @@ static constexpr bool isCRLF(char last, char now) {
 
 static constexpr const char* whitespace = " \t";
 
-void Shell::poll() {
-    if (state != IDLE) {
-        return; // wait for current command to be processed in main()
-    }
-
+Shell::Result Shell::poll() {
+    argCount = 0;
     while (stream.available() > 0) {
         int c = stream.read();
 
@@ -40,25 +37,23 @@ void Shell::poll() {
             char* tok = strtok(line, whitespace);
 
             while (tok != nullptr) {
-                if (count == config::SHELL_MAX_ARGS) { // if max arguments exceeded
-                    state = REJECTED;
-                    length = 0; // reset
-                    return;     // return immediately - input fail
+                if (argCount == config::SHELL_MAX_ARGS) { // if max arguments exceeded
+                    length = 0;                           // reset
+                    return Result::REJECTED;
                 }
 
-                args[count++] = tok;
+                args[argCount++] = tok;
                 tok = strtok(nullptr, whitespace);
             }
 
-            if (count == 0) {
+            if (argCount == 0) {
                 length = 0; // reset in
                 continue;   // skip empty/whitespace only lines
             }
 
             // else success
             length = 0; // reset
-            state = READY;
-            return; // return immediately for processing
+            return Result::VALID;
         }
 
         // else insert
@@ -66,25 +61,16 @@ void Shell::poll() {
         if (length < config::SHELL_LINE_MAX - 1) { // if length in valid range
             line[length++] = c;                    // insert and increment
         } else {                                   // line too long
-            state = REJECTED;
-            length = 0;        // reset
-            discarding = true; // start discarding leftover input
-            return;
+            length = 0;                            // reset
+            discarding = true;                     // start discarding leftover input
+            return Result::REJECTED;
         }
     }
+    return Result::NONE;
 }
 
-void Shell::finish() {
-    count = 0;
-    state = IDLE;
-}
-
-Shell::State Shell::getState() const {
-    return state;
-}
-
-size_t Shell::getCount() const {
-    return count;
+size_t Shell::getArgCount() const {
+    return argCount;
 }
 
 const char* const* Shell::getArgs() const {
