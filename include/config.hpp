@@ -11,7 +11,9 @@ namespace config {
 
     constexpr size_t MAX_PROGRAMS = 16;
 
-    constexpr char* WIFI_SSID = "TEST_NETWORK";
-    constexpr char* WIFI_PASSWORD = "TEST_12345678";
+    constexpr const char* WIFI_SSID = "TEST_NETWORK";
+    constexpr const char* WIFI_PASSWORD = "TEST_12345678";
+    constexpr size_t WIFI_MAX_CLIENTS = 16;
     constexpr unsigned long WIFI_TIMEOUT_MS = 5 * 1000; // 5 seconds
+    constexpr unsigned long WIFI_RETRY_MS = 15 * 1000;  // 15 seconds
 }
