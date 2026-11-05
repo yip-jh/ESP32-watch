@@ -25,12 +25,12 @@ private:
 
 public:
     Shell(Stream& stream) :
-        stream(stream) {};
+        stream(stream) {}
 
-    size_t getArgCount() const;
-    const char* const* getArgs() const;
+    size_t getArgCount() const;         // get the number of intended arguments in the arg array
+    const char* const* getArgs() const; // get array of arguments
 
     // processes available input and returns the result (NONE, VALID, REJECTED).
     // calling this invalidates the previous value of `count`.
-    Result poll();
+    [[nodiscard]] Result poll();
 };

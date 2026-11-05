@@ -25,8 +25,6 @@ void setup() {
 void loop() {
     connection.update();
 
-    Shell::Result res = shell.poll();
-
     switch (shell.poll()) {
         case Shell::Result::NONE:
             break;

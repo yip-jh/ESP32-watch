@@ -44,17 +44,16 @@ bool WiFiConnection::request(Program* program) {
 void WiFiConnection::finish(Program* program) {
     // remove client for list if in list
     size_t i = 0;
-    while (i < clientCount) {
+    for (size_t i = 0; i < clientCount; ++i) {
         if (clients[i] == program) {
             // remove at index
             for (size_t j = i + 1; j < clientCount; ++j) {
                 clients[j - 1] = clients[j];
             }
+            --clientCount;
             return;
         }
-        i++;
     }
-    return; // no match found
 }
 
 WiFiConnection::State WiFiConnection::getState() const {

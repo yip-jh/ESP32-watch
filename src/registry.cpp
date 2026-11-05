@@ -13,7 +13,7 @@ bool Registry::add(std::string_view name, Program& program) {
 
 Program* Registry::find(std::string_view name) const {
     for (size_t i = 0; i < count; ++i) {
-        Entry entry = entries[i];
+        const Entry& entry = entries[i];
         if (entry.name == name) {
             return entry.program_ptr;
         }
@@ -29,7 +29,7 @@ void Registry::Help::handle(size_t argc, const char* const* argv) {
             stream.print("  ");
             stream.println(self.entries[i].program_ptr->getUsage());
         }
-    } else if (argc >= 2) {
+    } else {
         // return usage of one command
         Program* target = self.find(argv[1]);
         if (target != nullptr) {

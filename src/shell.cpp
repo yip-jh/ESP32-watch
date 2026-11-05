@@ -38,7 +38,7 @@ Shell::Result Shell::poll() {
 
             while (tok != nullptr) {
                 if (argCount == config::SHELL_MAX_ARGS) { // if max arguments exceeded
-                    length = 0;                           // reset
+                    length = 0;                           // reset length
                     return Result::REJECTED;
                 }
 
@@ -47,12 +47,12 @@ Shell::Result Shell::poll() {
             }
 
             if (argCount == 0) {
-                length = 0; // reset in
+                length = 0; // reset length
                 continue;   // skip empty/whitespace only lines
             }
 
             // else success
-            length = 0; // reset
+            length = 0; // reset length
             return Result::VALID;
         }
 
