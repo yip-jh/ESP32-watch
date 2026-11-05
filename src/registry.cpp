@@ -12,7 +12,8 @@ bool Registry::add(std::string_view name, Program& program) {
 }
 
 Program* Registry::find(std::string_view name) const {
-    for (const auto& entry : entries) {
+    for (size_t i = 0; i < count; ++i) {
+        Entry entry = entries[i];
         if (entry.name == name) {
             return entry.program_ptr;
         }
@@ -23,7 +24,7 @@ Program* Registry::find(std::string_view name) const {
 void Registry::Help::handle(size_t argc, const char* const* argv) {
     if (argc == 1) {
         // list all commands
-        Serial.println("[HELP] available commands:");
+        stream.println("[HELP] available commands:");
         for (size_t i = 0; i < self.count; ++i) {
             stream.print("  ");
             stream.println(self.entries[i].program_ptr->getUsage());

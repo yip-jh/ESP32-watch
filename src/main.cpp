@@ -2,6 +2,7 @@
 #include "shell.hpp"
 #include "connection.hpp"
 #include "registry.hpp"
+#include <cstddef>
 
 Shell shell{Serial};
 WiFiConnection connection{Serial};
@@ -14,7 +15,9 @@ void setup() {
     connection.init();
 
     // register programs
-    registry.add("wifi", connection);
+    if (!registry.add("wifi", connection)) {
+        Serial.println("[SETUP] Registry full: \"wifi\" not registered");
+    }
 
     Serial.print(config::SHELL_PROMPT);
 }
@@ -23,18 +26,19 @@ void loop() {
     connection.update();
 
     shell.poll();
-    if (shell.isReady()) {
-        const int count = shell.getCount();
-        const char* const* argv = shell.getArgs();
-        if (count < 0) {
-            Serial.println("[SHELL] Command too long or too many arguments");
-        } else if (count > 0) {
+    Shell::State shellState = shell.getState();
+    if (shellState != Shell::IDLE) {
+        if (shellState == Shell::READY) {
+            const size_t count = shell.getCount();
+            const char* const* argv = shell.getArgs();
             Program* program = registry.find(argv[0]);
             if (program != nullptr) {
                 program->handle(count, argv);
             } else {
                 Serial.printf("[SHELL] Unknown command: %s\n", argv[0]);
             }
+        } else if (shellState == Shell::REJECTED) {
+            Serial.println("[SHELL] Command too long or too many arguments");
         }
         shell.finish();
         Serial.print(config::SHELL_PROMPT);

@@ -1,5 +1,4 @@
 #include "shell.hpp"
-#include <cstdint>
 
 static constexpr bool isTerminator(char c) {
     return (c == '\r' || c == '\n');
@@ -12,8 +11,8 @@ static constexpr bool isCRLF(char last, char now) {
 static constexpr const char* whitespace = " \t";
 
 void Shell::poll() {
-    if (ready) {
-        return; // if ready, wait for current command to be processed
+    if (state != IDLE) {
+        return; // wait for current command to be processed in main()
     }
 
     while (stream.available() > 0) {
@@ -42,8 +41,7 @@ void Shell::poll() {
 
             while (tok != nullptr) {
                 if (count == config::SHELL_MAX_ARGS) { // if max arguments exceeded
-                    count = -1;
-                    ready = true;
+                    state = REJECTED;
                     length = 0; // reset
                     return;     // return immediately - input fail
                 }
@@ -58,9 +56,9 @@ void Shell::poll() {
             }
 
             // else success
-            length = 0;   // reset
-            ready = true; // set ready
-            return;       // return immediately for processing
+            length = 0; // reset
+            state = READY;
+            return; // return immediately for processing
         }
 
         // else insert
@@ -68,25 +66,24 @@ void Shell::poll() {
         if (length < config::SHELL_LINE_MAX - 1) { // if length in valid range
             line[length++] = c;                    // insert and increment
         } else {                                   // line too long
-            count = -1;
-            ready = true;
+            state = REJECTED;
             length = 0;        // reset
             discarding = true; // start discarding leftover input
-            continue;
+            return;
         }
     }
 }
 
 void Shell::finish() {
     count = 0;
-    ready = false;
+    state = IDLE;
 }
 
-bool Shell::isReady() const {
-    return ready;
+Shell::State Shell::getState() const {
+    return state;
 }
 
-int Shell::getCount() const {
+size_t Shell::getCount() const {
     return count;
 }
 
