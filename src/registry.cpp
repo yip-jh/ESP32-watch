@@ -23,23 +23,19 @@ Program* Registry::find(std::string_view name) const {
 
 void Registry::Help::handle(size_t argc, const char* const* argv) {
     if (argc == 1) {
-        // list all commands
+        // list all commands (short usage string)
         stream.println("[HELP] available commands:");
         for (size_t i = 0; i < self.count; ++i) {
             stream.print("  ");
             stream.println(self.entries[i].program_ptr->getUsage());
         }
     } else {
-        // return usage of one command
+        // return detailed usage of one command
         Program* target = self.find(argv[1]);
         if (target != nullptr) {
-            stream.println(target->getUsage());
+            stream.print(target->getInfo());
         } else {
             stream.printf("[HELP] command not found: %s\n", argv[1]);
         }
     }
-}
-
-const char* Registry::Help::getUsage() const {
-    return "help [command]";
 }

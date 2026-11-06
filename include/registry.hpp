@@ -23,9 +23,15 @@ private:
 
     public:
         explicit Help(Registry& registry, Stream& s) :
-            Program{s},       // call superclass constructor
-            self{registry} {} // assign outer instance
-        const char* getUsage() const override;
+            Program{s},                        // call superclass constructor
+            self{registry} {}                  // assign outer instance
+        const char* getUsage() const override { // get one-line usage string
+            return "help [command]";
+        }
+        const char* getInfo() const override { // get detailed usage info
+            return "help         | list all programs and their usage\n"
+                   "help command | get detailed usage info of one program\n";
+        }
         void handle(size_t argc, const char* const* argv) override;
     };
 
@@ -37,6 +43,10 @@ public:
         help(*this, s) {
         add("help", help); // register help
     }
+
+    Registry(const Registry&) = delete;            // disallow copy construction
+    Registry& operator=(const Registry&) = delete; // disallow copy assignment
+                                                   // because help holds ptr to this
 
     // add a program. returns true if added else false (too many programs)
     bool add(std::string_view name, Program& program);

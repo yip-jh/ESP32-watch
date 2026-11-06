@@ -37,7 +37,18 @@ public:
 
     State getState() const; // get connection state
 
-    const char* getUsage() const override;                      // get one-line usage string
+    const char* getUsage() const override { // get one-line usage string
+        return "wifi [state|ip|rssi|debug connect|debug disconnect]";
+    }
+
+    const char* getInfo() const override { // get detailed usage info
+        return "wifi state            | Current connection state (not connected, connecting or connected)\n"
+               "wifi ip               | IP address of the current active connection\n"
+               "wifi rssi             | RSSI of the current active connection\n"
+               "wifi debug connect    | Initiate a connection using this program as the client\n"
+               "wifi debug disconnect | Terminate the connection for this program\n";
+    }
+
     void handle(size_t argc, const char* const* argv) override; // process command
 
     // converts `State` to string view

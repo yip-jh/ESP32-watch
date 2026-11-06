@@ -33,7 +33,7 @@ bool WiFiConnection::request(Program* program) {
         }
     }
 
-    if (clientCount == config::WIFI_MAX_CLIENTS) {
+    if (clientCount >= config::WIFI_MAX_CLIENTS) {
         return false;
     }
 
@@ -42,7 +42,7 @@ bool WiFiConnection::request(Program* program) {
 }
 
 void WiFiConnection::finish(Program* program) {
-    // remove client for list if in list
+    // remove client from list if in list
     size_t i = 0;
     for (size_t i = 0; i < clientCount; ++i) {
         if (clients[i] == program) {
@@ -106,10 +106,6 @@ void WiFiConnection::update() {
             stream.println("[WIFI] Disconnected");
         }
     }
-}
-
-const char* WiFiConnection::getUsage() const {
-    return "wifi [state|ip|rssi|debug connect|debug disconnect]";
 }
 
 void WiFiConnection::handle(size_t argc, const char* const* argv) {
