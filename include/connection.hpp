@@ -2,66 +2,62 @@
 #include "program.hpp"
 #include <cstddef>
 #include "config.hpp"
-#include <string_view>
 
-// Manages wifi connection and maintains wifi state.
-// `init()` must be called before use.
+/// Manages WiFi connection and maintains WiFi state.
+/// Usage:
+/// 1. `init()` must be called before use.
+/// 2. Request connection using `request()`.
+/// 3. Call `update()` repeatedly. If `getState()` returns:
+/// `NOT_CONNECTED`: Unsuccessful, retries automatically if there are still programs requesting connection.
+/// `CONNECTING` Still attempting connection.
+/// `CONNECTED`: Successfully connected.
+/// 4. When connection is no longer required, call `finish()`.
 class WiFiConnection : public Program {
 public:
     enum class State {
-        NOT_CONNECTED, // not connected
-        CONNECTING,    // attempting connection
-        CONNECTED,     // currently connected
+        NOT_CONNECTED, ///< Not connected
+        CONNECTING,    ///< Attempting connection
+        CONNECTED,     ///< Currently connected
     };
 
 private:
-    State state = State::NOT_CONNECTED;
-    unsigned long start = 0;                    // connection attempt start time, for timeout
-    unsigned long last = 0;                     // time of last connection attempt failure, for retry
-    Program* clients[config::WIFI_MAX_CLIENTS]; // holds pointers to client programs
-    size_t clientCount = 0;                     // number of clients
+    State state                       = State::NOT_CONNECTED;
+    unsigned long connectionStartTime = 0; ///< For timeout detection
+    unsigned long lastConnectionTime  = 0; ///< For retry gating
+    size_t clientCount                = 0;
+    Program* clients[config::WIFI_MAX_CLIENTS];
 
-    void retry();      // attempt connection, update state
-    void timeout();    // abandon connection attempt, update last and state
-    void disconnect(); // drop connection, update state
+    void retry();      ///< Attempt connection
+    void timeout();    ///< Abandon connection attempt
+    void disconnect(); ///< Drop connection or abandon connection attempt
 
 public:
-    // constructor
-    explicit WiFiConnection(Stream& s) :
-        Program{s} {}
+    explicit WiFiConnection(Stream& s) : Program {s} {}
 
-    void init();                    // initialize wifi settings
-    bool request(Program* program); // indicate interest in wifi connection. returns false if waiting list is full
-    void finish(Program* program);  // drop interest in wifi connection
-    void update();                  // update connection state
-
-    State getState() const; // get connection state
-
-    const char* getUsage() const override { // get one-line usage string
-        return "wifi [state|ip|rssi|debug connect|debug disconnect]";
+    constexpr const char* getUsage() const override {
+        return "wifi [state|ip|rssi|connect|disconnect]";
     }
 
-    const char* getInfo() const override { // get detailed usage info
-        return "wifi state            | Current connection state (not connected, connecting or connected)\n"
-               "wifi ip               | IP address of the current active connection\n"
-               "wifi rssi             | RSSI of the current active connection\n"
-               "wifi debug connect    | Initiate a connection using this program as the client\n"
-               "wifi debug disconnect | Terminate the connection for this program\n";
+    constexpr const char* getFullUsage() const override {
+        return "wifi state      | Get current connection state (not connected, connecting or connected)\n"
+               "wifi ip         | Get IP address of the current active connection\n"
+               "wifi rssi       | GetRSSI of the current active connection\n"
+               "wifi connect    | Request a connection using this program as the client\n"
+               "wifi disconnect | Revoke theconnection request made by this program";
     }
 
-    void handle(size_t argc, const char* const* argv) override; // process command
+    void handle(size_t argc, const char* const* argv) override;
+    void init();
 
-    // converts `State` to string view
-    static constexpr std::string_view toString(State state) {
-        // constexpr functions must be in the header file
-        switch (state) {
-            case State::NOT_CONNECTED:
-                return "Not connected";
-            case State::CONNECTING:
-                return "Connecting";
-            case State::CONNECTED:
-                return "Connected";
-        }
-        return "Unknown";
-    }
+    /// Request a WiFi connection.
+    /// @param program The requesting program (programs should use `this`)
+    /// @return `true` if the request is successful, else `false`.
+    bool request(Program* program);
+
+    /// Revoke a WiFi connection request.
+    /// @param program The requesting program (programs should use `this`)
+    void finish(Program* program);
+
+    void update();
+    State getState() const;
 };

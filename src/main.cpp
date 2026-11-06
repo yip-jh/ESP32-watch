@@ -5,39 +5,36 @@
 #include <cstddef>
 
 Shell shell{Serial};
-WiFiConnection connection{Serial};
+WiFiConnection wifi{Serial};
 Registry registry{Serial};
 
 void setup() {
     Serial.begin(config::SERIAL_BAUD);
 
-    // initialize programs
-    connection.init();
+    // Initialize programs
+    wifi.init();
 
-    // register programs
-    if (!registry.add("wifi", connection)) {
-        Serial.println("[SETUP] Registry full: \"wifi\" not registered");
-    }
+    // Register programs
+    if (!registry.add("wifi", wifi)) Serial.println("[SETUP] Registry full: \"wifi\" not registered");
 
+    // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
 }
 
 void loop() {
-    connection.update();
+    // Update programs that require it
+    wifi.update();
 
+    // Handle shell input
     switch (shell.poll()) {
-        case Shell::Result::NONE:
-            break;
+        case Shell::Result::NONE: break;
 
         case Shell::Result::VALID: {
-            const size_t argCount = shell.getArgCount();
             const char* const* argv = shell.getArgs();
-            Program* program = registry.find(argv[0]);
-            if (program != nullptr) {
-                program->handle(argCount, argv);
-            } else {
-                Serial.printf("[SHELL] Unknown command: %s\n", argv[0]);
-            }
+            const size_t argCount   = shell.getArgCount();
+            Program* program        = registry.find(argv[0]);
+            if (program != nullptr) program->handle(argCount, argv);
+            else Serial.printf("[SHELL] Unknown command: %s\n", argv[0]);
             Serial.print(config::SHELL_PROMPT);
         } break;
 

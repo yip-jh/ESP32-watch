@@ -2,22 +2,23 @@
 #include "Arduino.h"
 #include <cstddef>
 
-// Interface for any program. Must hold a `Stream&` and implement `getUsage()` and `handle(argc, argv)`.
 class Program {
 protected:
-    Stream& stream; // for output
+    Stream& stream; // Stream for printing shell output
 
 public:
-    explicit Program(Stream& s) :
-        stream{s} {} // explicit prevents Stream from being treated as Program
+    explicit Program(Stream& s) : stream {s} {}
 
-    virtual ~Program() = default;                // default virtual destructor for heritable class
-    Program(const Program&) = delete;            // disable copy construction
-    Program& operator=(const Program&) = delete; // disable copy assignment
+    virtual ~Program()                 = default; // Default virtual destructor
+    Program(const Program&)            = delete;  // Delete copy construction
+    Program& operator=(const Program&) = delete;  // Delete copy assignment
 
-    virtual const char* getUsage() const = 0; // get one-line usage string
-    virtual const char* getInfo() const = 0;  // get detailed usage info
+    virtual const char* getUsage() const     = 0; // One-line usage string
+    virtual const char* getFullUsage() const = 0; // Full multiple-line usage info
 
-    virtual void handle(size_t argc,
-                        const char* const* argv) = 0; // process command. argv[0] is always the command name
+    /// @brief Handle a command from the shell internally.
+    /// @param argc The number of arguments.
+    /// @param argv An array of string arguments, of which only the first `argc` are valid.
+    /// `argv[0]` always refers to the program and can be ignored.
+    virtual void handle(size_t argc, const char* const* argv) = 0;
 };

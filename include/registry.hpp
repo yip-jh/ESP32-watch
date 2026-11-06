@@ -4,53 +4,43 @@
 #include <string_view>
 #include <cstddef>
 #include "program.hpp"
+#include "help.hpp"
 
-// Stores the names and pointers to each program for dispatching.
-// Contains a built-in `Help` program.
+/// Stores the names and pointers to each program for dispatching.
+/// Automatically registers an internal `Help` program.
+/// Usage:
+/// 1. In setup, add instantiated programs using `add()` with a string name.
+/// 2. Get pointers to programs using `find(name)` (`nullptr` if not found).
 class Registry {
 private:
-    struct Entry { // holds name and pointer to a program
+    struct Entry {
         std::string_view name;
-        Program* program_ptr;
+        Program* program;
     };
-    Entry entries[config::MAX_PROGRAMS];
-    size_t count = 0; // number of entries
+    Entry programEntries[config::MAX_PROGRAMS];
+    size_t programCount = 0;
 
-    // help program (nested class), needs access to entries
-    class Help : public Program {
-    private:
-        Registry& self; // inner class holds reference to outer instance
-
-    public:
-        explicit Help(Registry& registry, Stream& s) :
-            Program{s},                        // call superclass constructor
-            self{registry} {}                  // assign outer instance
-        const char* getUsage() const override { // get one-line usage string
-            return "help [command]";
-        }
-        const char* getInfo() const override { // get detailed usage info
-            return "help         | list all programs and their usage\n"
-                   "help command | get detailed usage info of one program\n";
-        }
-        void handle(size_t argc, const char* const* argv) override;
-    };
-
-    Help help; // outer class holds reference to inner instance
+    friend class Help;
+    Help help;
 
 public:
-    // constructor
     explicit Registry(Stream& s) :
-        help(*this, s) {
-        add("help", help); // register help
+        help(*this, s) // Create internal Help program instance
+    {
+        add("help", help);
     }
 
-    Registry(const Registry&) = delete;            // disallow copy construction
-    Registry& operator=(const Registry&) = delete; // disallow copy assignment
-                                                   // because help holds ptr to this
+    Registry(const Registry&)            = delete; // Delete copy construction
+    Registry& operator=(const Registry&) = delete; // Delete copy assignment
 
-    // add a program. returns true if added else false (too many programs)
+    /// Add a program to the registry.
+    /// @param name The name to register under.
+    /// @param program The program to register.
+    /// @return `true` if the program was added, else `false` if unable because the program limit was reached.
     bool add(std::string_view name, Program& program);
 
-    // returns pointer to program with name, or nullptr if not found
+    /// Find a program under the name it was registered with.
+    /// @param name The name of the program to find.
+    /// @return Pointer to the program if found, else `nullptr`.
     Program* find(std::string_view name) const;
 };
