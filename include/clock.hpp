@@ -36,12 +36,12 @@ public:
 
 private:
     WiFiConnection& connection; ///< WiFiConnection instance for timeserver sync
-    State state                 = State::UNSET;
-    bool syncing                = false;
-    unsigned long syncStartTime = 0;
+    State state {State::UNSET};
+    bool syncing {false};
+    unsigned long syncStartTime {0};
 
 public:
-    Clock(Stream& s, WiFiConnection& wifi) : Program(s), connection {wifi} {}
+    Clock(Stream& s, WiFiConnection& wifi) : Program {s}, connection {wifi} {}
 
     constexpr const char* getUsage() const override {
         return "clock [time|state|set|sync]";

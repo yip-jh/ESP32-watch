@@ -6,7 +6,7 @@
 
 bool Registry::add(std::string_view name, Program& program) {
     if (programCount < config::MAX_PROGRAMS) {
-        programEntries[programCount++] = Entry{name, &program};
+        programEntries[programCount++] = Entry {name, &program};
         return true;
     }
     return false;

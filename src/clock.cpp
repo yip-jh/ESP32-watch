@@ -56,23 +56,6 @@ static TimeFields getTimeFields() {
     return TimeFields {getTm()};
 }
 
-/// Parses a string representation of an integer and assigns it to `out`.
-/// "x"/"X" leaves `out` unchanged.
-/// @return `true` if parse is successful, else `false`
-static bool parseField(const char* str, int& out) {
-    if (str == nullptr) return false;
-    std::string_view v(str);
-    if (v == "x" || v == "X") return true;
-
-    int value {};
-    auto [ptr, errorCode] = std::from_chars(v.data(), v.data() + v.size(), value);
-    if (errorCode == std::errc {} && ptr == v.data() + v.size()) {
-        out = value;
-        return true;
-    }
-    return false;
-}
-
 // ======== PUBLIC METHODS ========
 
 void Clock::init() {
@@ -106,61 +89,32 @@ void Clock::handle(size_t argc, const char* const* argv) {
             return;
         }
 
+        auto parse = [&](int argcRequired, int& field) {
+            int index {argcRequired - 1};
+            if (argc < argcRequired) return true; // Skip
+
+            std::string_view v = argv[index];
+            if (v == "x" || v == "X") return true; // Skip
+
+            int value {};
+            auto [ptr, errorCode] = std::from_chars(v.data(), v.data() + v.size(), value);
+
+            if (errorCode == std::errc {} && ptr == v.data() + v.size()) {
+                field = value;
+                return true; // Success
+            } else {
+                stream.printf("Invalid field: %s\n", argv[index]);
+                return false; // Error
+            }
+        };
+
         TimeFields now {getTimeFields()};
-        int temp {now.hour24};
-        if (argc >= 3) {
-            if (parseField(argv[2], temp)) now.hour24 = temp;
-            else {
-                stream.printf("Invalid field: %s\n", argv[2]);
-                return;
-            }
-        }
-
-        temp = now.minutes;
-        if (argc >= 4) {
-            if (parseField(argv[3], temp)) now.minutes = temp;
-            else {
-                stream.printf("Invalid field: %s\n", argv[3]);
-                return;
-            }
-        }
-
-        temp = now.seconds;
-        if (argc >= 5) {
-            if (parseField(argv[4], temp)) now.seconds = temp;
-            else {
-                stream.printf("Invalid field: %s\n", argv[4]);
-                return;
-            }
-        }
-
-        temp = now.monthDay;
-        if (argc >= 6) {
-            if (parseField(argv[5], temp)) now.monthDay = temp;
-            else {
-                stream.printf("Invalid field: %s\n", argv[5]);
-                return;
-            }
-        }
-
-        temp = now.month;
-        if (argc >= 7) {
-            if (parseField(argv[6], temp)) now.month = temp;
-            else {
-                stream.printf("Invalid field: %s\n", argv[6]);
-                return;
-            }
-        }
-
-        temp = now.year;
-        if (argc >= 8) {
-            if (parseField(argv[7], temp)) now.year = temp;
-            else {
-                stream.printf("Invalid field: %s\n", argv[7]);
-                return;
-            }
-        }
-
+        if (!parse(3, now.hour24)) return;
+        if (!parse(4, now.minutes)) return;
+        if (!parse(5, now.seconds)) return;
+        if (!parse(6, now.monthDay)) return;
+        if (!parse(7, now.month)) return;
+        if (!parse(8, now.year)) return;
         setTime(now);
         return;
     }

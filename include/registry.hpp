@@ -18,7 +18,7 @@ private:
         Program* program;
     };
     Entry programEntries[config::MAX_PROGRAMS];
-    size_t programCount = 0;
+    size_t programCount {0};
 
     friend class Help;
     Help help;

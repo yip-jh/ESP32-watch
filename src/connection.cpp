@@ -41,7 +41,7 @@ void WiFiConnection::handle(size_t argc, const char* const* argv) {
         return;
     }
 
-    std::string_view flag = argv[1];
+    std::string_view flag {argv[1]};
 
     if (flag == "state") {
         stream.printf("[WIFI] State: %s\n", toString(state).data());
@@ -114,7 +114,7 @@ void WiFiConnection::finish(Program* program) {
 }
 
 void WiFiConnection::update() {
-    unsigned long now = millis();
+    unsigned long now {millis()};
 
     if (state == State::NOT_CONNECTED) { // Retry only if clients are waiting
         if (clientCount > 0) {           // Retry only past retry window

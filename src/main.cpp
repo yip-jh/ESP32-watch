@@ -5,7 +5,7 @@
 #include "clock.hpp"
 #include <cstddef>
 
-unsigned long lastUpdate = 0;
+unsigned long lastUpdate {0};
 
 Shell shell {Serial};
 WiFiConnection wifi {Serial};
@@ -29,7 +29,7 @@ void setup() {
 
 void loop() {
     // Update programs that require it
-    unsigned long now = millis();
+    unsigned long now {millis()};
     if (now - lastUpdate >= config::UPDATE_INTERVAL_MS) {
         lastUpdate = now;
         wifi.update();
@@ -41,9 +41,9 @@ void loop() {
         case Shell::Result::NONE: break;
 
         case Shell::Result::VALID: {
-            const char* const* argv = shell.getArgs();
-            const size_t argCount   = shell.getArgCount();
-            Program* program        = registry.find(argv[0]);
+            const char* const* argv {shell.getArgs()};
+            const size_t argCount {shell.getArgCount()};
+            Program* program {registry.find(argv[0])};
             if (program != nullptr) program->handle(argCount, argv);
             else Serial.printf("[SHELL] Unknown command: %s\n", argv[0]);
             Serial.print(config::SHELL_PROMPT);

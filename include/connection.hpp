@@ -21,10 +21,10 @@ public:
     };
 
 private:
-    State state                       = State::NOT_CONNECTED;
-    unsigned long connectionStartTime = 0; ///< For timeout detection
-    unsigned long lastConnectionTime  = 0; ///< For retry gating
-    size_t clientCount                = 0;
+    State state {State::NOT_CONNECTED};
+    unsigned long connectionStartTime {0}; ///< For timeout detection
+    unsigned long lastConnectionTime {0};  ///< For retry gating
+    size_t clientCount {0};
     Program* clients[config::WIFI_MAX_CLIENTS];
 
     void retry();      ///< Attempt connection
