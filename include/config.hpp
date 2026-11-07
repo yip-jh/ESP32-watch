@@ -22,6 +22,10 @@ namespace config {
     constexpr unsigned long WIFI_RETRY_MS   = 15 * 1000;
 
     // ======== CLOCK ========
-    constexpr const char* NTP_SERVER = "pool.ntp.org";
-    constexpr const char* TZ         = "SGT-8";
+    constexpr const char* NTP_SERVER              = "pool.ntp.org";
+    constexpr const char* TZ                      = "SGT-8";
+    constexpr unsigned long CLOCK_SYNC_TIMEOUT_MS = 60 * 1000;
+
+    // ======== OTHER ========
+    constexpr unsigned long UPDATE_INTERVAL_MS = 100;
 }

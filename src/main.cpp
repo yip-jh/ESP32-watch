@@ -2,20 +2,26 @@
 #include "shell.hpp"
 #include "connection.hpp"
 #include "registry.hpp"
+#include "clock.hpp"
 #include <cstddef>
 
-Shell shell{Serial};
-WiFiConnection wifi{Serial};
-Registry registry{Serial};
+unsigned long lastUpdate = 0;
+
+Shell shell {Serial};
+WiFiConnection wifi {Serial};
+Clock myClock {Serial, wifi};
+Registry registry {Serial};
 
 void setup() {
     Serial.begin(config::SERIAL_BAUD);
 
     // Initialize programs
     wifi.init();
+    myClock.init();
 
     // Register programs
     if (!registry.add("wifi", wifi)) Serial.println("[SETUP] Registry full: \"wifi\" not registered");
+    if (!registry.add("clock", myClock)) Serial.println("[SETUP] Registry full: \"clock\" not registered");
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
@@ -23,7 +29,12 @@ void setup() {
 
 void loop() {
     // Update programs that require it
-    wifi.update();
+    unsigned long now = millis();
+    if (now - lastUpdate >= config::UPDATE_INTERVAL_MS) {
+        lastUpdate = now;
+        wifi.update();
+        myClock.update();
+    }
 
     // Handle shell input
     switch (shell.poll()) {
