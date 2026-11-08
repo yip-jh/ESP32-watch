@@ -35,14 +35,14 @@ static void printTimeFields(Stream& stream, const TimeFields& tf) {
     const char* formatString = "%s, %i:%02i:%02i %s, %02i %s %04i\n";
     // e.g. Monday, 24 Jan 1990, 10:25:37 am
     stream.printf(formatString,
-        tf.weekdayString,
-        tf.hour12,
-        tf.minutes,
-        tf.seconds,
-        tf.isAm ? "am" : "pm",
-        tf.monthDay,
-        tf.monthString,
-        tf.year);
+                  tf.weekdayString,
+                  tf.hour12,
+                  tf.minutes,
+                  tf.seconds,
+                  tf.isAm ? "am" : "pm",
+                  tf.monthDay,
+                  tf.monthString,
+                  tf.year);
 }
 
 static tm getTm() {
@@ -141,7 +141,7 @@ void Clock::update() {
         }
 
         // Sync timed out
-        unsigned long now {millis()};
+        const unsigned long now {millis()};
         if (now - syncStartTime >= config::CLOCK_SYNC_TIMEOUT_MS) {
             syncing = false;
             // state remains unchanged

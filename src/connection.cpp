@@ -107,14 +107,15 @@ void WiFiConnection::finish(Program* program) {
     // Find the index of the program
     for (size_t i = 0; i < clientCount; ++i) {
         if (clients[i] == program) {
-            clients[i] = clients[--clientCount]; // Move the last program into the removed-from slot
+            clients[i] = clients[--clientCount]; // Move the last program into the
+                                                 // removed-from slot
             return;
         }
     }
 }
 
 void WiFiConnection::update() {
-    unsigned long now {millis()};
+    const unsigned long now {millis()};
 
     if (state == State::NOT_CONNECTED) { // Retry only if clients are waiting
         if (clientCount > 0) {           // Retry only past retry window

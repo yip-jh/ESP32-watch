@@ -17,7 +17,7 @@ private:
         std::string_view name;
         Program* program;
     };
-    Entry programEntries[config::MAX_PROGRAMS];
+    Entry programEntries[config::MAX_PROGRAMS] {};
     size_t programCount {0};
 
     friend class Help;

@@ -21,11 +21,11 @@ public:
 
 private:
     Stream& stream;
-    char lineBuffer[config::SHELL_LINE_MAX];
+    char lineBuffer[config::SHELL_LINE_MAX] {};
     size_t lineLength {0};
     bool discarding {false};
     bool lastCharWasCR {false};
-    char* args[config::SHELL_MAX_ARGS];
+    char* args[config::SHELL_MAX_ARGS] {};
     size_t argCount {0};
 
 public:
