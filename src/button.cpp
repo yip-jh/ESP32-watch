@@ -1,26 +1,24 @@
 #include "button.hpp"
 #include "config.hpp"
 #include "Arduino.h"
+#include <cstddef>
 
 // ======== HELPERS ========
 
-static volatile bool rawValues[config::BUTTON_COUNT] {};
-
-static void IRAM_ATTR onChange(void* arg) {
-    const int i         = (int)(intptr_t)arg;
-    const bool rawValue = digitalRead(config::BUTTONS[i].pin) == HIGH;
-    rawValues[i]        = rawValue ^ config::BUTTON_ACTIVE_LOW;
+static void IRAM_ATTR onChange(void* params) {
+    auto* b         = static_cast<Button*>(params);
+    const bool high = digitalRead(b->pin) == HIGH;
+    b->newRawValue  = high ^ config::BUTTON_ACTIVE_LOW;
 }
 
 static void updateButton(Button& b) {
     const unsigned long now {millis()};
-    const bool oldRawValue = b.rawValue;
+    const bool oldRawValue = b.oldRawValue;
+    const bool newRawValue = b.newRawValue;
     const bool oldPressed  = b.pressed;
 
     // Update raw value
-    const bool newRawValue = rawValues[b.index];
-    b.rawValue             = newRawValue;
-    if (oldRawValue != newRawValue) b.rawEdgeTime = now;
+    if (oldRawValue != b.newRawValue) b.rawEdgeTime = now;
 
     // Update pressed if raw value is consistent
     else if (now - b.rawEdgeTime >= config::BUTTON_DEBOUNCE_MS) {
@@ -32,7 +30,7 @@ static void updateButton(Button& b) {
     if (!b.pressed) b.state = Button::State::NOT_PRESSED;
     else {
         b.state = Button::State::PRESSED;
-        if (now - b.pressedTime > config::BUTTON_HOLD_MS) b.state = Button::State::HELD;
+        if (now - b.pressedTime >= config::BUTTON_HOLD_MS) b.state = Button::State::HELD;
     }
 
     // Step 3: Update event
@@ -40,29 +38,35 @@ static void updateButton(Button& b) {
     else if (!oldPressed && b.pressed) b.event = Button::Event::PRESSED;
     else if (oldPressed && !b.pressed) b.event = Button::Event::RELEASED;
     else b.event = Button::Event::NONE;
+
+    // Step 4: Update last raw value
+    b.oldRawValue = b.newRawValue;
 }
 
 // ======== PUBLIC METHODS ========
 
 void ButtonManager::init() {
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) {
-        pinMode(config::BUTTONS[i].pin, INPUT_PULLUP);   // Set pin modes
-        buttons[i] = Button(config::BUTTONS[i].name, i); // Add buttons
-        attachInterruptArg(
-            // Set up interrupts
-            digitalPinToInterrupt(config::BUTTONS[i].pin),
-            onChange,
-            (void*)(intptr_t)i,
-            CHANGE);
+        // Set pin modes
+        pinMode(config::BUTTONS[i].pin, INPUT_PULLUP);
+
+        // Add buttons
+        buttons[i] = Button {config::BUTTONS[i].name, config::BUTTONS[i].pin};
+
+        // Set up interrupts
+        attachInterruptArg(digitalPinToInterrupt(config::BUTTONS[i].pin),
+                           onChange,
+                           (void*)&buttons[i],
+                           CHANGE);
     }
 }
 
 void ButtonManager::update() {
-    for (auto& button : buttons) updateButton(button);
+    for (size_t i = 0; i < config::BUTTON_COUNT; ++i) updateButton(buttons[i]);
 }
 
 Button::Event ButtonManager::getEvent(config::ButtonName name) {
-    for (size_t i = 0; i < config::BUTTON_COUNT; ++i)
-        if (config::BUTTONS[i].name == name) return buttons[i].event;
-    return Button::Event::NONE;
+    size_t index = static_cast<size_t>(name);
+    if (index < config::BUTTON_COUNT) return buttons[index].event;
+    else return Button::Event::NONE;
 }

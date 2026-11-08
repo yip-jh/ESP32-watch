@@ -31,8 +31,8 @@ namespace config {
     constexpr uint32_t SERIAL_BAUD = 115200;
 
     // ======== SHELL ========
-    constexpr size_t SHELL_LINE_MAX    = 32; ///< Maximum command char length, including \0
-    constexpr size_t SHELL_MAX_ARGS    = 8;  ///< Maximum arguments in a command, including name
+    constexpr size_t SHELL_LINE_MAX    = 32; ///< Maximum command char length, incl. \0
+    constexpr size_t SHELL_MAX_ARGS    = 8;  ///< Maximum arguments in a command, incl. name
     constexpr const char* SHELL_PROMPT = "> ";
 
     // ======== REGISTRY ========

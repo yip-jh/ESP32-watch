@@ -17,9 +17,10 @@ struct Button {
     };
 
     config::ButtonName name {};
-    size_t index {};
+    uint8_t pin {};
 
-    bool rawValue {};             ///< Last raw sampled value
+    volatile bool oldRawValue {}; ///< Raw value seen in previous update
+    volatile bool newRawValue {}; ///< Current raw value set by interrupt
     unsigned long rawEdgeTime {}; ///< Time of last raw edge, for debouncing
 
     bool pressed {};              ///< Debounced press state
@@ -29,7 +30,7 @@ struct Button {
     Event event {};
 
     Button() = default;
-    Button(config::ButtonName n, size_t idx) : name {n}, index {idx} {}
+    Button(config::ButtonName n, uint8_t pinNo) : name {n}, pin {pinNo} {}
 };
 
 /// Manages input for all buttons defined in config, processing raw values into events for
