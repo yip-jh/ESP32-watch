@@ -1,5 +1,6 @@
 #pragma once
-#include "program.hpp"
+#include "programs/program.hpp"
+
 #include <array>
 #include <string_view>
 

@@ -1,4 +1,4 @@
-#include "help.hpp"
+#include "programs/help.hpp"
 #include "registry.hpp"
 
 // ======== PUBLIC METHODS ========

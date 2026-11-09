@@ -1,8 +1,10 @@
 #pragma once
-#include "Arduino.h"
-#include <cstddef>
 #include "config.hpp"
+
+#include "Arduino.h"
+
 #include <array>
+#include <cstddef>
 #include <string_view>
 
 using ArgArray = std::array<std::string_view, config::SHELL_MAX_ARGS>;
@@ -26,6 +28,5 @@ public:
     /// @param argc The number of arguments.
     /// @param argv An array of string arguments, of which only the first `argc` are
     /// valid. `argv[0]` always refers to the program and can be ignored.
-
     virtual void handle(size_t argc, const ArgArray& argv) = 0;
 };

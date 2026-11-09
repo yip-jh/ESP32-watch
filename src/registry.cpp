@@ -1,6 +1,7 @@
 #include "registry.hpp"
+#include "programs/program.hpp"
+
 #include <string_view>
-#include "program.hpp"
 
 // ======== PUBLIC METHODS ========
 

@@ -1,8 +1,10 @@
 #pragma once
-#include "program.hpp"
-#include <cstddef>
 #include "config.hpp"
+#include "programs/program.hpp"
+
 #include <array>
+#include <cstddef>
+#include <string_view>
 
 /// Manages WiFi connection and maintains WiFi state.
 /// Usage:

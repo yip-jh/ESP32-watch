@@ -1,9 +1,10 @@
 #pragma once
-#include "program.hpp"
-#include "connection.hpp"
+#include "programs/connection.hpp"
+#include "programs/program.hpp"
+
 #include <array>
-#include <string_view>
 #include <ctime>
+#include <string_view>
 #include <time.h>
 
 class Clock;

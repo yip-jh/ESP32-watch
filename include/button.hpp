@@ -1,7 +1,8 @@
 #pragma once
 #include "config.hpp"
-#include <cstdint>
+
 #include <array>
+#include <cstdint>
 
 struct Button {
     enum class State {

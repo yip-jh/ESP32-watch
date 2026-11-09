@@ -1,9 +1,11 @@
 #pragma once
 #include "config.hpp"
+#include "programs/program.hpp"
+
 #include "Arduino.h"
-#include "program.hpp"
-#include <cstddef>
+
 #include <array>
+#include <cstddef>
 #include <string_view>
 
 /// Continually processes and parses stream input into tokenized char* arguments in an

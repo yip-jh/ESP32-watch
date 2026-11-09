@@ -1,10 +1,12 @@
-#include <Arduino.h>
-#include "shell.hpp"
-#include "connection.hpp"
-#include "registry.hpp"
-#include "clock.hpp"
-#include <cstddef>
 #include "button.hpp"
+#include "programs/clock.hpp"
+#include "programs/connection.hpp"
+#include "registry.hpp"
+#include "shell.hpp"
+
+#include <Arduino.h>
+
+#include <cstddef>
 
 unsigned long lastUpdate {0};
 

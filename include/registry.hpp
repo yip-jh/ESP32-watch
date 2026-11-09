@@ -1,11 +1,13 @@
 #pragma once
-#include "Arduino.h"
 #include "config.hpp"
-#include <string_view>
-#include <cstddef>
-#include "program.hpp"
-#include "help.hpp"
+#include "programs/help.hpp"
+#include "programs/program.hpp"
+
+#include "Arduino.h"
+
 #include <array>
+#include <cstddef>
+#include <string_view>
 
 /// Stores the names and pointers to each program for dispatching.
 /// Automatically registers an internal `Help` program.
