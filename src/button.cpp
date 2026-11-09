@@ -15,9 +15,10 @@ static void IRAM_ATTR onChange(void* params) {
 
 static void updateButton(Button& b) {
     const unsigned long now {millis()};
-    const bool oldRawValue = b.oldRawValue;
-    const bool newRawValue = b.newRawValue;
-    const bool oldPressed  = b.pressed;
+    const bool oldRawValue            = b.oldRawValue;
+    const bool newRawValue            = b.newRawValue;
+    const bool oldPressed             = b.pressed;
+    const Button::State previousState = b.state;
 
     // Update raw value
     if (oldRawValue != b.newRawValue) b.rawEdgeTime = now;
@@ -29,16 +30,17 @@ static void updateButton(Button& b) {
     }
 
     // Update state
-    if (!b.pressed) b.state = Button::State::NOT_PRESSED;
-    else {
-        b.state = Button::State::PRESSED;
-        if (now - b.pressedTime >= config::BUTTON_HOLD_MS) b.state = Button::State::HELD;
-    }
+    b.state = (!b.pressed)                                      ? Button::State::NOT_PRESSED
+              : (now - b.pressedTime >= config::BUTTON_HOLD_MS) ? Button::State::HELD
+                                                                : Button::State::PRESSED;
 
     // Step 3: Update event
-    if (b.state == Button::State::HELD) b.event = Button::Event::HELD;
-    else if (!oldPressed && b.pressed) b.event = Button::Event::PRESSED;
-    else if (oldPressed && !b.pressed) b.event = Button::Event::RELEASED;
+    if (!oldPressed && b.pressed) b.event = Button::Event::PRESSED;
+    else if (oldPressed && !b.pressed) {
+        b.event = (previousState == Button::State::HELD) ? Button::Event::HOLD_RELEASED
+                                                         : Button::Event::PRESS_RELEASED;
+    } else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD)
+        b.event = Button::Event::HELD;
     else b.event = Button::Event::NONE;
 
     // Step 4: Update last raw value
@@ -56,10 +58,8 @@ void ButtonManager::init() {
         buttons[i] = Button {config::BUTTONS[i].name, config::BUTTONS[i].pin};
 
         // Set up interrupts
-        attachInterruptArg(digitalPinToInterrupt(config::BUTTONS[i].pin),
-                           onChange,
-                           (void*)&buttons[i],
-                           CHANGE);
+        attachInterruptArg(
+            digitalPinToInterrupt(config::BUTTONS[i].pin), onChange, (void*)&buttons[i], CHANGE);
     }
 }
 
@@ -67,7 +67,7 @@ void ButtonManager::update() {
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) updateButton(buttons[i]);
 }
 
-Button::Event ButtonManager::getEvent(config::ButtonName name) {
+Button::Event ButtonManager::getEvent(config::ButtonName name) const {
     size_t index = static_cast<size_t>(name);
     if (index < config::BUTTON_COUNT) return buttons[index].event;
     else return Button::Event::NONE;

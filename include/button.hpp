@@ -5,6 +5,8 @@
 #include <cstdint>
 
 struct Button {
+    using Name = config::ButtonName;
+
     enum class State {
         NOT_PRESSED,
         PRESSED,
@@ -15,7 +17,8 @@ struct Button {
         NONE,
         PRESSED,
         HELD,
-        RELEASED,
+        PRESS_RELEASED,
+        HOLD_RELEASED,
     };
 
     config::ButtonName name {};
@@ -47,5 +50,5 @@ private:
 public:
     void init();
     void update();
-    Button::Event getEvent(config::ButtonName name);
+    Button::Event getEvent(config::ButtonName name) const;
 };
