@@ -5,6 +5,7 @@
 #include <cstddef>
 #include "program.hpp"
 #include "help.hpp"
+#include <array>
 
 /// Stores the names and pointers to each program for dispatching.
 /// Automatically registers an internal `Help` program.
@@ -17,7 +18,7 @@ private:
         std::string_view name;
         Program* program;
     };
-    Entry programEntries[config::MAX_PROGRAMS] {};
+    std::array<Entry, config::MAX_PROGRAMS> programEntries {};
     size_t programCount {0};
 
     friend class Help;
@@ -27,7 +28,7 @@ public:
     explicit Registry(Stream& s) :
         help(*this, s) // Create internal Help program instance
     {
-        add("help", help);
+        if (!add("help", help)) s.println("[REGISTRY] \"help\" not registered");
     }
 
     Registry(const Registry&)            = delete; // Delete copy construction
@@ -36,7 +37,8 @@ public:
     /// Add a program to the registry.
     /// @param name The name to register under.
     /// @param program The program to register.
-    /// @return `true` if the program was added, else `false` if unable because the program limit was reached.
+    /// @return `true` if the program was added, else `false` if unable because the
+    /// program limit was reached.
     bool add(std::string_view name, Program& program);
 
     /// Find a program under the name it was registered with.

@@ -1,5 +1,6 @@
 #pragma once
 #include "config.hpp"
+#include <cstdint>
 #include <array>
 
 struct Button {

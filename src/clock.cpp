@@ -62,7 +62,7 @@ void Clock::init() {
     configTzTime(config::TZ, config::NTP_SERVER);
 }
 
-void Clock::handle(size_t argc, const char* const* argv) {
+void Clock::handle(size_t argc, const ArgArray& argv) {
     if (argc == 1) {
         stream.println(getFullUsage());
         return;
@@ -103,7 +103,7 @@ void Clock::handle(size_t argc, const char* const* argv) {
                 field = value;
                 return true; // Success
             } else {
-                stream.printf("Invalid field: %s\n", argv[index]);
+                stream.printf("Invalid field: %s\n", argv[index].data());
                 return false; // Error
             }
         };
@@ -151,7 +151,7 @@ void Clock::update() {
     }
 }
 
-Clock::State Clock::getState() {
+Clock::State Clock::getState() const {
     return state;
 }
 

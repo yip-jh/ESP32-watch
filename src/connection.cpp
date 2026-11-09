@@ -35,7 +35,7 @@ void WiFiConnection::disconnect() {
 
 // ======== PUBLIC METHODS ========
 
-void WiFiConnection::handle(size_t argc, const char* const* argv) {
+void WiFiConnection::handle(size_t argc, const ArgArray& argv) {
     if (argc < 2) {
         stream.println(getFullUsage());
         return;

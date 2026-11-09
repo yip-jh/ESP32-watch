@@ -1,7 +1,13 @@
 #pragma once
 #include "Arduino.h"
 #include <cstddef>
+#include "config.hpp"
+#include <array>
+#include <string_view>
 
+using ArgArray = std::array<std::string_view, config::SHELL_MAX_ARGS>;
+
+/// Interface for shell program.
 class Program {
 protected:
     Stream& stream; // Stream for printing shell output
@@ -18,7 +24,8 @@ public:
 
     /// @brief Handle a command from the shell internally.
     /// @param argc The number of arguments.
-    /// @param argv An array of string arguments, of which only the first `argc` are valid.
-    /// `argv[0]` always refers to the program and can be ignored.
-    virtual void handle(size_t argc, const char* const* argv) = 0;
+    /// @param argv An array of string arguments, of which only the first `argc` are
+    /// valid. `argv[0]` always refers to the program and can be ignored.
+
+    virtual void handle(size_t argc, const ArgArray& argv) = 0;
 };

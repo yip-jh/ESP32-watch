@@ -23,10 +23,9 @@ void setup() {
     myClock.init();
 
     // Register programs
-    if (!registry.add("wifi", wifi))
-        Serial.println("[SETUP] Registry full: \"wifi\" not registered");
+    if (!registry.add("wifi", wifi)) Serial.println("[SETUP] \"wifi\" not registered");
     if (!registry.add("clock", myClock))
-        Serial.println("[SETUP] Registry full: \"clock\" not registered");
+        Serial.println("[SETUP] \"clock\" not registered");
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
@@ -55,11 +54,11 @@ void loop() {
         case Shell::Result::NONE: break;
 
         case Shell::Result::VALID: {
-            const char* const* argv {shell.getArgs()};
+            auto argv {shell.getArgs()};
             const size_t argCount {shell.getArgCount()};
             Program* program {registry.find(argv[0])};
             if (program != nullptr) program->handle(argCount, argv);
-            else Serial.printf("[SHELL] Unknown command: %s\n", argv[0]);
+            else Serial.printf("[SHELL] Unknown command: %s\n", argv[0].data());
             Serial.print(config::SHELL_PROMPT);
         } break;
 

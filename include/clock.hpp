@@ -1,6 +1,10 @@
 #pragma once
 #include "program.hpp"
 #include "connection.hpp"
+#include <array>
+#include <string_view>
+#include <ctime>
+#include <time.h>
 
 class Clock;
 
@@ -22,10 +26,11 @@ struct TimeFields {
     explicit TimeFields(const tm& t);
 };
 
-/// Access time, manages sync state, executes timeserver synchronization and provides helpful static functions.
-/// Usage:
+/// Access time, manages sync state, executes timeserver synchronization and provides
+/// helpful static functions. Usage:
 /// 1. Call `init()` to set the timeserver from config.
-/// 2. Call `sync()` to trigger time sync. The Clock program will request a WiFi connection to do this.
+/// 2. Call `sync()` to trigger time sync. The Clock program will request a WiFi
+/// connection to do this.
 class Clock : public Program {
 public:
     enum class State {
@@ -49,15 +54,17 @@ public:
 
     constexpr const char* getFullUsage() const override {
         return "clock time                                 | get time and date \n"
-               "clock state                                | clock status (unset, synced, manually set)\n"
-               "clock set <hh> <mm> <ss> <dd> <mm> <yyyy>  | manually set time and date. x to skip.\n"
+               "clock state                                | clock status (unset, "
+               "synced, manually set)\n"
+               "clock set <hh> <mm> <ss> <dd> <mm> <yyyy>  | manually set time and date. "
+               "x to skip.\n"
                "clock sync                                 | sync using timeserver";
     }
 
     void init();
-    void handle(size_t argc, const char* const* argv);
+    void handle(size_t argc, const ArgArray& argv) override;
     void update();
-    Clock::State getState();
+    Clock::State getState() const;
     void sync();
     void setTime(TimeFields ti); ///< Only the first 6 fields will be used
 

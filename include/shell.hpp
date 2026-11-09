@@ -1,10 +1,13 @@
 #pragma once
 #include "config.hpp"
 #include "Arduino.h"
+#include "program.hpp"
 #include <cstddef>
+#include <array>
+#include <string_view>
 
-/// Continually processes and parses stream input into tokenized char* arguments in an array.
-/// Usage:
+/// Continually processes and parses stream input into tokenized char* arguments in an
+/// array. Usage:
 /// 1. Call `poll()` for Result.
 /// 2. If Result is:
 /// `NONE`: wait.
@@ -21,11 +24,11 @@ public:
 
 private:
     Stream& stream;
-    char lineBuffer[config::SHELL_LINE_MAX] {};
+    std::array<char, config::SHELL_LINE_MAX> lineBuffer {};
     size_t lineLength {0};
     bool discarding {false};
     bool lastCharWasCR {false};
-    char* args[config::SHELL_MAX_ARGS] {};
+    ArgArray args {};
     size_t argCount {0};
 
 public:
@@ -33,7 +36,7 @@ public:
     Shell(const Shell&)            = delete; // Delete copy construction
     Shell& operator=(const Shell&) = delete; // Delete copy assignment
     size_t getArgCount() const;
-    const char* const* getArgs() const;
+    const ArgArray& getArgs() const;
 
     /// Process available input from the stream registered during construction.
     /// Invalidates the previous value of `argCount`.

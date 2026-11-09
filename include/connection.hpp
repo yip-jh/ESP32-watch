@@ -2,15 +2,16 @@
 #include "program.hpp"
 #include <cstddef>
 #include "config.hpp"
+#include <array>
 
 /// Manages WiFi connection and maintains WiFi state.
 /// Usage:
 /// 1. `init()` must be called before use.
 /// 2. Request connection using `request()`.
 /// 3. Call `update()` repeatedly. If `getState()` returns:
-/// `NOT_CONNECTED`: Unsuccessful, retries automatically if there are still programs requesting connection.
-/// `CONNECTING` Still attempting connection.
-/// `CONNECTED`: Successfully connected.
+/// `NOT_CONNECTED`: Unsuccessful, retries automatically if there are still programs
+/// requesting connection. `CONNECTING` Still attempting connection. `CONNECTED`:
+/// Successfully connected.
 /// 4. When connection is no longer required, call `finish()`.
 class WiFiConnection : public Program {
 public:
@@ -25,7 +26,7 @@ private:
     unsigned long connectionStartTime {0}; ///< For timeout detection
     unsigned long lastConnectionTime {0};  ///< For retry gating
     size_t clientCount {0};
-    Program* clients[config::WIFI_MAX_CLIENTS] {};
+    std::array<Program*, config::WIFI_MAX_CLIENTS> clients {};
 
     void retry();      ///< Attempt connection
     void timeout();    ///< Abandon connection attempt
@@ -39,14 +40,15 @@ public:
     }
 
     constexpr const char* getFullUsage() const override {
-        return "wifi state      | Get current connection state (not connected, connecting or connected)\n"
+        return "wifi state      | Get current connection state (not connected, "
+               "connecting or connected)\n"
                "wifi ip         | Get IP address of the current active connection\n"
                "wifi rssi       | GetRSSI of the current active connection\n"
                "wifi connect    | Request a connection using this program as the client\n"
                "wifi disconnect | Revoke theconnection request made by this program";
     }
 
-    void handle(size_t argc, const char* const* argv) override;
+    void handle(size_t argc, const ArgArray& argv) override;
     void init();
 
     /// Request a WiFi connection.

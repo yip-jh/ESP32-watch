@@ -15,7 +15,7 @@ size_t Shell::getArgCount() const {
     return argCount;
 }
 
-const char* const* Shell::getArgs() const {
+const ArgArray& Shell::getArgs() const {
     return args;
 }
 
@@ -38,7 +38,7 @@ Shell::Result Shell::poll() {
         if (isTerminator(c)) {
             // Terminate the current line, then parse it
             lineBuffer[lineLength] = '\0';
-            char* tok {strtok(lineBuffer, whitespace)};
+            char* tok {strtok(lineBuffer.data(), whitespace)};
             while (tok != nullptr) {
                 if (argCount == config::SHELL_MAX_ARGS) {
                     // Max arguments exceeded

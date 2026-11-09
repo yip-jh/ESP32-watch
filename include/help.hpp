@@ -1,5 +1,7 @@
 #pragma once
 #include "program.hpp"
+#include <array>
+#include <string_view>
 
 class Registry;
 
@@ -19,5 +21,5 @@ public:
         return "help         | List all programs and their usage\n"
                "help command | Get detailed usage info of one program";
     }
-    void handle(size_t argc, const char* const* argv) override;
+    void handle(size_t argc, const ArgArray& argv) override;
 };
