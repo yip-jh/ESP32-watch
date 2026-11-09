@@ -13,10 +13,9 @@ using ArgArray = std::array<std::string_view, config::SHELL_MAX_ARGS>;
 class Program {
 protected:
     Stream& stream; // Stream for printing shell output
-
-public:
     explicit Program(Stream& s) : stream {s} {}
 
+public:
     virtual ~Program()                 = default; // Default virtual destructor
     Program(const Program&)            = delete;  // Delete copy construction
     Program& operator=(const Program&) = delete;  // Delete copy assignment

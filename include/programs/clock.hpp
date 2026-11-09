@@ -12,18 +12,19 @@ class Clock;
 /// Contains converted values (correcting tm quirks) and other info for direct usage.
 /// Constructed from a `tm` struct.
 struct TimeFields {
-    int seconds;
-    int minutes;
-    int hour24;
-    int monthDay;
-    int month;
-    int year;
-    int weekday;
-    const char* weekdayString;
-    const char* monthString;
-    int hour12;
-    bool isAm;
+    int seconds {0};
+    int minutes {0};
+    int hour24 {0};
+    int monthDay {1};
+    int month {1};
+    int year {1970};
+    int weekday {0};
+    const char* weekdayString {""};
+    const char* monthString {""};
+    int hour12 {12};
+    bool isAm {true};
 
+    TimeFields() = default;
     explicit TimeFields(const tm& t);
 };
 
@@ -68,6 +69,8 @@ public:
     Clock::State getState() const;
     void sync();
     void setTime(TimeFields ti); ///< Only the first 6 fields will be used
+    bool isSyncing() const;
+    TimeFields getTimeFields() const;
 
     // ======== PUBLIC STATIC FUNCTIONS ========
 

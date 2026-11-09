@@ -54,10 +54,6 @@ static tm getTm() {
     return out;
 }
 
-static TimeFields getTimeFields() {
-    return TimeFields {getTm()};
-}
-
 // ======== PUBLIC METHODS ========
 
 void Clock::init() {
@@ -172,4 +168,12 @@ void Clock::setTime(TimeFields tf) {
     tv.tv_usec = 0;
     settimeofday(&tv, nullptr);
     state = Clock::State::MANUAL;
+}
+
+bool Clock::isSyncing() const {
+    return syncing;
+}
+
+TimeFields Clock::getTimeFields() const {
+    return TimeFields {getTm()};
 }
