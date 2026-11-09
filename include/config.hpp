@@ -18,6 +18,9 @@ namespace config {
     inline constexpr uint8_t TFT_ROTATION          = 2;
     inline constexpr uint8_t TFT_BLK_DEFAULT_LEVEL = 80;
 
+    // ======== SCREENS ========
+    inline constexpr uint8_t MAX_SCREENS = 16;
+
     // ======== BUTTON ========
     enum class ButtonName {
         LEFT,

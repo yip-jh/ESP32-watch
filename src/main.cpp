@@ -4,6 +4,8 @@
 #include "registry.hpp"
 #include "shell.hpp"
 #include "display/display.hpp"
+#include "screens/screen_manager.hpp"
+#include "screens/clock_screen.hpp"
 
 #include <Arduino.h>
 
@@ -11,11 +13,9 @@
 
 unsigned long lastUpdate {0};
 
-// Screen / Display
-Display display;
-
 // Managers
 ButtonManager buttonManager;
+ScreenManager screenManager;
 
 // Shell
 Shell shell {Serial};
@@ -24,6 +24,10 @@ Shell shell {Serial};
 Registry registry {Serial};
 WiFiConnection wifi {Serial};
 Clock myClock {Serial, wifi};
+
+// Display and screens
+Display display;
+ClockScreen clockScreen {buttonManager, display, myClock};
 
 // ======== SETUP ========
 
@@ -36,16 +40,18 @@ void setup() {
     myClock.init();
     display.init();
 
+    // Sync clock on start
+    myClock.sync();
+
     // Register programs
     if (!registry.add("wifi", wifi)) Serial.println("[SETUP] \"wifi\" not registered");
     if (!registry.add("clock", myClock)) Serial.println("[SETUP] \"clock\" not registered");
 
+    // Add screens
+    if (!screenManager.add(clockScreen)) Serial.println("[SETUP] \"clockScreen\" not added");
+
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
-
-    // Print debug display
-    display.fill(ST77XX_BLUE);
-    display.drawText(80, 80, "hello world", 2, ST77XX_WHITE);
 }
 
 // ======== LOOP ========
@@ -61,6 +67,9 @@ void loop() {
         wifi.update();
         myClock.update();
     }
+
+    // Update screens
+    screenManager.update();
 
     // Print button debug output
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) {
