@@ -3,6 +3,7 @@
 #include "programs/connection.hpp"
 #include "registry.hpp"
 #include "shell.hpp"
+#include "display/display.hpp"
 
 #include <Arduino.h>
 
@@ -10,34 +11,51 @@
 
 unsigned long lastUpdate {0};
 
+// Screen / Display
+Display display;
+
+// Managers
 ButtonManager buttonManager;
+
+// Shell
 Shell shell {Serial};
+
+// Programs
+Registry registry {Serial};
 WiFiConnection wifi {Serial};
 Clock myClock {Serial, wifi};
-Registry registry {Serial};
+
+// ======== SETUP ========
 
 void setup() {
     Serial.begin(config::SERIAL_BAUD);
 
-    // Initialize programs
+    // Initialize
     buttonManager.init();
     wifi.init();
     myClock.init();
+    display.init();
 
     // Register programs
     if (!registry.add("wifi", wifi)) Serial.println("[SETUP] \"wifi\" not registered");
-    if (!registry.add("clock", myClock))
-        Serial.println("[SETUP] \"clock\" not registered");
+    if (!registry.add("clock", myClock)) Serial.println("[SETUP] \"clock\" not registered");
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
+
+    // Print debug display
+    display.fill(ST77XX_BLUE);
+    display.drawText(80, 80, "hello world", 2, ST77XX_WHITE);
 }
 
+// ======== LOOP ========
+
 void loop() {
-    // Update programs that require it
-    const unsigned long now {millis()};
+    // Update managers
     buttonManager.update();
 
+    // Update programs (interval gated)
+    const unsigned long now {millis()};
     if (now - lastUpdate >= config::UPDATE_INTERVAL_MS) {
         lastUpdate = now;
         wifi.update();

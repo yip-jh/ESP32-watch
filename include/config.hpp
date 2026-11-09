@@ -4,6 +4,20 @@
 #include <iterator>
 
 namespace config {
+    // ======== DISPLAY ========
+    inline constexpr int16_t TFT_WIDTH  = 240;
+    inline constexpr int16_t TFT_HEIGHT = 240;
+
+    inline constexpr uint8_t TFT_SCK  = 4;
+    inline constexpr uint8_t TFT_MOSI = 16;
+    inline constexpr uint8_t TFT_CS   = 18;
+    inline constexpr uint8_t TFT_DC   = 5;
+    inline constexpr uint8_t TFT_RST  = 17;
+    inline constexpr uint8_t TFT_BLK  = 19;
+
+    inline constexpr uint8_t TFT_ROTATION          = 2;
+    inline constexpr uint8_t TFT_BLK_DEFAULT_LEVEL = 80;
+
     // ======== BUTTON ========
     enum class ButtonName {
         LEFT,
@@ -22,21 +36,21 @@ namespace config {
         {ButtonName::RIGHT, 23},
     };
 
-    inline constexpr size_t BUTTON_COUNT       = std::size(BUTTONS);
-    constexpr bool BUTTON_ACTIVE_LOW           = true;
-    constexpr unsigned long BUTTON_DEBOUNCE_MS = 20;
-    constexpr unsigned long BUTTON_HOLD_MS     = 1000;
+    inline constexpr size_t BUTTON_COUNT              = std::size(BUTTONS);
+    inline constexpr bool BUTTON_ACTIVE_LOW           = true;
+    inline constexpr unsigned long BUTTON_DEBOUNCE_MS = 20;
+    inline constexpr unsigned long BUTTON_HOLD_MS     = 1000;
 
     // ======== SERIAL ========
-    constexpr uint32_t SERIAL_BAUD = 115200;
+    inline constexpr uint32_t SERIAL_BAUD = 115200;
 
     // ======== SHELL ========
-    constexpr size_t SHELL_LINE_MAX    = 32; ///< Maximum command char length, incl. \0
-    constexpr size_t SHELL_MAX_ARGS    = 8;  ///< Maximum arguments in a command, incl. name
-    constexpr const char* SHELL_PROMPT = "> ";
+    inline constexpr size_t SHELL_LINE_MAX    = 32; ///< Maximum command char length, incl. \0
+    inline constexpr size_t SHELL_MAX_ARGS    = 8;  ///< Maximum arguments in a command, incl. name
+    inline constexpr const char* SHELL_PROMPT = "> ";
 
     // ======== REGISTRY ========
-    constexpr size_t MAX_PROGRAMS = 16;
+    inline constexpr size_t MAX_PROGRAMS = 16;
 
     // ======== WIFI ========
     constexpr const char* WIFI_SSID         = "TEST_NETWORK";
@@ -46,10 +60,10 @@ namespace config {
     constexpr unsigned long WIFI_RETRY_MS   = 15 * 1000;
 
     // ======== CLOCK ========
-    constexpr const char* NTP_SERVER              = "pool.ntp.org";
-    constexpr const char* TZ                      = "SGT-8";
-    constexpr unsigned long CLOCK_SYNC_TIMEOUT_MS = 60 * 1000;
+    inline constexpr const char* NTP_SERVER              = "pool.ntp.org";
+    inline constexpr const char* TZ                      = "SGT-8";
+    inline constexpr unsigned long CLOCK_SYNC_TIMEOUT_MS = 60 * 1000;
 
     // ======== OTHER ========
-    constexpr unsigned long UPDATE_INTERVAL_MS = 100;
+    inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
 }
