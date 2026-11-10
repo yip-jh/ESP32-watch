@@ -19,9 +19,6 @@ private:
     size_t screenCount {0};
     size_t currentScreenIndex {0};
 
-    void moveLeft();  ///< Modify `currentScreenIndex` right (wraps)
-    void moveRight(); ///< Modify `currentScreenIndex` left (wraps)
-
 public:
     /// Calls `update()` on only the current screen and gets its return value (a `Screen::Exit`).
     /// Based on the value, changes the current screen index.

@@ -4,12 +4,12 @@
 
 /// ======== HELPERS ========
 
-void ScreenManager::moveLeft() {
-    currentScreenIndex = (currentScreenIndex == 0) ? screenCount - 1 : currentScreenIndex - 1;
+static size_t moveLeft(size_t current, size_t count) {
+    return (current == 0) ? count - 1 : current - 1;
 }
 
-void ScreenManager::moveRight() {
-    currentScreenIndex = (currentScreenIndex + 1) % screenCount;
+static size_t moveRight(size_t current, size_t count) {
+    return (current + 1) % count;
 }
 
 // ======== PUBLIC METHODS ========
@@ -17,11 +17,11 @@ void ScreenManager::moveRight() {
 void ScreenManager::update() {
     const Screen::Exit exit = screens[currentScreenIndex]->update();
     if (exit == Screen::Exit::LEFT) {
-        moveLeft();
+        currentScreenIndex = moveLeft(currentScreenIndex, screenCount);
         screens[currentScreenIndex]->focus();
 
     } else if (exit == Screen::Exit::RIGHT) {
-        moveRight();
+        currentScreenIndex = moveRight(currentScreenIndex, screenCount);
         screens[currentScreenIndex]->focus();
     }
 }
