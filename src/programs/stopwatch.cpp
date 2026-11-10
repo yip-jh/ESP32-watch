@@ -2,10 +2,6 @@
 
 // ======== HELPERS ========
 
-size_t toIndex(size_t lapNumber, size_t wrap) {
-    return (lapNumber - 1) % wrap;
-}
-
 constexpr Stopwatch::Duration toDuration(unsigned long ms) {
     Stopwatch::Duration out;
     // Cap at 23:59:59.999
@@ -40,22 +36,17 @@ void printLapDuration(Stream& s, size_t lapNumber, Stopwatch::Duration d) {
 }
 
 /// Print state, total duration, current lap duration, previous lap duration with line break
-void printRunningInfo(
-    Stream& s, Stopwatch::State state, size_t lapNumber, Stopwatch::Duration total, Stopwatch::Duration lap) {
+void printRunningInfo(Stream& s,
+                      Stopwatch::State state,
+                      size_t lapNumber,
+                      Stopwatch::Duration totalDuration,
+                      Stopwatch::Duration lapDuration) {
     s.printf("State: %s", toString(state));
     s.print(" | ");
-    printTotalDuration(s, total);
+    printTotalDuration(s, totalDuration);
     s.print(" | ");
-    printLapDuration(s, lapNumber, lap);
-}
-
-/// Order laps in ascending order
-Stopwatch::LapArray orderLaps(Stopwatch::LapArray laps, size_t lastLapNumber) {
-    if (lastLapNumber <= laps.size()) return laps;
-    Stopwatch::LapArray out;
-    size_t wrap = laps.size();
-    for (size_t i = 0; i < wrap; ++i) out[i] = laps[toIndex(lastLapNumber + i, wrap)];
-    return out;
+    printLapDuration(s, lapNumber, lapDuration);
+    s.println();
 }
 
 // ======== PRIVATE METHODS ========
@@ -68,6 +59,7 @@ void Stopwatch::updateElapsedTotal() {
 
 void Stopwatch::updateElapsedLap() {
     const unsigned long now = millis();
+
     elapsedLapMs += now - referenceLapMs;
     referenceLapMs = now;
 }
@@ -86,29 +78,26 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
         }
 
         if (flag == "start") {
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
             start();
+            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
             return;
         }
 
         if (flag == "stop") {
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
-            stream.println();
             stop();
+            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
             return;
         }
 
         if (flag == "press") {
-            stream.printf("State: %s\n", toString(state));
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
             press();
+            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
             return;
         }
 
         if (flag == "reset") {
             reset();
             printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
-            stream.println();
             return;
         }
 
@@ -125,12 +114,8 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
                 }
 
                 // Print time for all laps
-                size_t lastLapNumber = currentLapNumber - 1;
-                size_t arraySize     = laps.size();
-                auto orderedLaps     = orderLaps(laps, lastLapNumber);
-                auto itemCount       = (lastLapNumber <= arraySize) ? lastLapNumber : arraySize;
-                for (size_t i = 0; i < itemCount; ++i) {
-                    auto lap = orderedLaps[i];
+                for (size_t i = 0; i < lapCount; ++i) {
+                    auto lap = laps[i];
                     printLapDuration(stream, lap.number, lap.duration);
                     stream.println();
                 }
@@ -186,6 +171,7 @@ void Stopwatch::reset() {
     elapsedLapMs   = 0;
     state          = State::RESET;
     laps.fill({});
+    lapCount         = 0;
     currentLapNumber = 1;
 }
 
@@ -195,8 +181,16 @@ void Stopwatch::lap() {
 
         // Store the lap and its duration
         elapsedLapMs += now - referenceLapMs;
-        laps[toIndex(currentLapNumber, laps.size())] = Lap {currentLapNumber, toDuration(elapsedLapMs)};
-        currentLapNumber++;
+
+        const size_t totalLaps     = currentLapNumber - 1;
+        const bool maxLapsExceeded = totalLaps > config::STOPWATCH_MAX_LAPS;
+
+        if (maxLapsExceeded) {
+            // shift left by 1
+            for (size_t i = 1; i < lapCount; ++i) laps[i - 1] = laps[i];
+        }
+
+        laps[lapCount++] = Lap {currentLapNumber++, toDuration(elapsedLapMs)};
 
         // Reset duration and reference ms
         elapsedLapMs   = 0;
@@ -204,19 +198,14 @@ void Stopwatch::lap() {
     }
 }
 
-Stopwatch::LapArray Stopwatch::getLaps() const {
-    size_t lastLapNumber = currentLapNumber - 1;
-    return orderLaps(laps, lastLapNumber);
-}
-
-Stopwatch::Duration Stopwatch::getLapTime() {
-    if (state == State::STARTED) updateElapsedLap();
-    return toDuration(elapsedLapMs);
-}
-
 Stopwatch::Duration Stopwatch::getTime() {
-    if (state == State::STARTED) updateElapsedLap();
+    if (state == State::STARTED) updateElapsedTotal();
     return toDuration(elapsedTotalMs);
+}
+
+const Stopwatch::LapArray& Stopwatch::getLaps() {
+    if (state == State::STARTED) updateElapsedLap();
+    return laps;
 }
 
 Stopwatch::State Stopwatch::getState() const {

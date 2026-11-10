@@ -37,6 +37,7 @@ private:
     State state {State::RESET};
 
     LapArray laps {}; ///< Queue, stores the most recent laps if limit is exceeded
+    size_t lapCount;  ///< Laps stored
 
     size_t currentLapNumber {1}; ///< Starts from 1
 
@@ -70,8 +71,7 @@ public:
     void reset();  ///< Reset start and lap time, clear stored laps
     void lap();    ///< Store current lap time
 
-    LapArray getLaps() const; ///< Get ordered array of formatted lap timings
-    Duration getTime();       ///< get current total time struct
-    Duration getLapTime();    ///< get current lap time struct
-    State getState() const;   ///< Get stopwatch state (reset, start or stopped)
+    Duration getTime();        ///< Get current total time
+    const LapArray& getLaps(); ///< Get array of formatted lap timings
+    State getState() const;    ///< Get stopwatch state (started, stopped or reset)
 };
