@@ -62,6 +62,9 @@ void Stopwatch::updateElapsedLap() {
 
     elapsedLapMs += now - referenceLapMs;
     referenceLapMs = now;
+
+    // Update entry in laps array
+    laps[lapCount - 1] = Lap {currentLapNumber, toDuration(elapsedLapMs)};
 }
 
 // ======== PUBLIC METHODS ========
@@ -108,11 +111,6 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
                 stream.println();
                 lap();
             } else {
-                if (currentLapNumber == 1) {
-                    stream.println("No laps recorded");
-                    return;
-                }
-
                 // Print time for all laps
                 for (size_t i = 0; i < lapCount; ++i) {
                     auto lap = laps[i];
@@ -171,7 +169,7 @@ void Stopwatch::reset() {
     elapsedLapMs   = 0;
     state          = State::RESET;
     laps.fill({});
-    lapCount         = 0;
+    lapCount         = 1;
     currentLapNumber = 1;
 }
 
@@ -179,18 +177,17 @@ void Stopwatch::lap() {
     if (state == State::STARTED) {
         const unsigned long now {millis()};
 
-        // Store the lap and its duration
+        // Settle the current lap
         elapsedLapMs += now - referenceLapMs;
+        laps[lapCount - 1] = Lap {currentLapNumber, toDuration(elapsedLapMs)};
+        lapCount++;
+        currentLapNumber++;
 
-        const size_t totalLaps     = currentLapNumber - 1;
-        const bool maxLapsExceeded = totalLaps > config::STOPWATCH_MAX_LAPS;
-
-        if (maxLapsExceeded) {
-            // shift left by 1
+        // If at max, shift laps left by 1 before adding new lap
+        if (lapCount >= config::STOPWATCH_MAX_LAPS) {
             for (size_t i = 1; i < lapCount; ++i) laps[i - 1] = laps[i];
         }
-
-        laps[lapCount++] = Lap {currentLapNumber++, toDuration(elapsedLapMs)};
+        laps[lapCount - 1] = Lap {currentLapNumber, 0};
 
         // Reset duration and reference ms
         elapsedLapMs   = 0;

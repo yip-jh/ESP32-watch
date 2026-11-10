@@ -22,7 +22,7 @@ public:
     };
 
     struct Lap {
-        size_t number {}; ///< Starts from 1
+        size_t number {1}; ///< Starts from 1
         Duration duration {};
     };
 
@@ -36,10 +36,10 @@ private:
 
     State state {State::RESET};
 
-    LapArray laps {}; ///< Queue, stores the most recent laps if limit is exceeded
-    size_t lapCount;  ///< Laps stored
+    LapArray laps {};    ///< Queue, stores the most recent laps if limit is exceeded
+    size_t lapCount {1}; ///< Laps stored. Always at least 1
 
-    size_t currentLapNumber {1}; ///< Starts from 1
+    size_t currentLapNumber {1}; ///< Total laps (can exceed max storable). Starts from 1
 
     void updateElapsedTotal(); // Add time passed since last reference time, set every start
     void updateElapsedLap();   // Add time passed since last reference time, set every start
