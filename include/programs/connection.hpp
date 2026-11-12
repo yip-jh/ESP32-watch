@@ -45,7 +45,7 @@ public:
         return "wifi state      | Get current connection state (not connected, "
                "connecting or connected)\n"
                "wifi ip         | Get IP address of the current active connection\n"
-               "wifi rssi       | GetRSSI of the current active connection\n"
+               "wifi rssi       | Get RSSI of the current active connection\n"
                "wifi connect    | Request a connection using this program as the client\n"
                "wifi disconnect | Revoke theconnection request made by this program";
     }

@@ -87,7 +87,7 @@ void WiFiConnection::handle(size_t argc, const ArgArray& argv) {
 void WiFiConnection::init() {
     WiFi.persistent(false);                                // Stores WiFi config in RAM
     WiFi.setAutoReconnect(false);                          // Disables automatic reconnection
-    lastConnectionTime = millis() - config::WIFI_RETRY_MS; // Allows first attempt to happen immediately
+    lastConnectionTime = millis() - config::WIFI_RETRY_MS; // Allows immediate first attempt
 }
 
 bool WiFiConnection::request(Program* program) {
