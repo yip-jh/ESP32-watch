@@ -1,5 +1,6 @@
 #pragma once
 #include "config.hpp"
+#include "data/duration.hpp"
 #include "programs/program.hpp"
 
 #include <array>
@@ -8,13 +9,6 @@
 /// If maximum laps is exceeded, truncates earlier laps.
 class Stopwatch : public Program {
 public:
-    struct Duration {
-        uint16_t ms {};
-        uint8_t s {};
-        uint8_t m {};
-        uint8_t h {};
-    };
-
     enum class State {
         RESET,
         STARTED,

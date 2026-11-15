@@ -7,21 +7,6 @@
 #include <string_view>
 #include <time.h>
 
-// ======== CONSTRUCTORS ========
-
-TimeFields::TimeFields(const tm& t) :
-    seconds {t.tm_sec},
-    minutes {t.tm_min},
-    hour24 {t.tm_hour},
-    monthDay {t.tm_mday},
-    month {t.tm_mon + 1},
-    year {t.tm_year + 1900},
-    weekday {t.tm_wday},
-    weekdayString {Clock::toWeekdayString(t.tm_wday)},
-    monthString {Clock::toMonthString(t.tm_mon + 1)},
-    hour12 {t.tm_hour == 0 ? 12 : (t.tm_hour >= 13 ? t.tm_hour - 12 : t.tm_hour)},
-    isAm {t.tm_hour < 13} {}
-
 // ======== HELPERS ========
 
 static constexpr const char* stateToString(Clock::State state) {
@@ -162,7 +147,7 @@ void Clock::sync() {
 }
 
 void Clock::setTime(TimeFields tf) {
-    tm t {toTm(tf)};
+    tm t {tf.toTm()};
     struct timeval tv {};
     tv.tv_sec  = mktime(&t);
     tv.tv_usec = 0;
@@ -175,5 +160,5 @@ bool Clock::isSyncing() const {
 }
 
 TimeFields Clock::getTimeFields() const {
-    return TimeFields {getTm()};
+    return TimeFields::fromTm(getTm());
 }

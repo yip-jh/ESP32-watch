@@ -1,22 +1,7 @@
 #include "programs/stopwatch.hpp"
+#include "data/duration.hpp"
 
 // ======== HELPERS ========
-
-constexpr Stopwatch::Duration toDuration(unsigned long ms) {
-    Stopwatch::Duration out;
-    // Cap at 23:59:59.999
-    unsigned long msInOneDay = 24UL * 60 * 60 * 1000;
-    if (ms >= msInOneDay) ms = msInOneDay - 1;
-
-    // Fill fields
-    out.h  = ms / (60UL * 60 * 1000);
-    ms     = ms % (60UL * 60 * 1000);
-    out.m  = ms / (60UL * 1000);
-    ms     = ms % (60UL * 1000);
-    out.s  = ms / 1000UL;
-    out.ms = ms % 1000UL;
-    return out;
-}
 
 const char* toString(Stopwatch::State state) {
     switch (state) {
@@ -27,20 +12,17 @@ const char* toString(Stopwatch::State state) {
     return "Unknown";
 }
 
-void printTotalDuration(Stream& s, Stopwatch::Duration d) {
+void printTotalDuration(Stream& s, Duration d) {
     s.printf("Time: %02i:%02i:%02i.%03i", d.h, d.m, d.s, d.ms);
 }
 
-void printLapDuration(Stream& s, size_t lapNumber, Stopwatch::Duration d) {
+void printLapDuration(Stream& s, size_t lapNumber, Duration d) {
     s.printf("Lap %i: %02i:%02i:%02i.%03i", lapNumber, d.h, d.m, d.s, d.ms);
 }
 
 /// Print state, total duration, current lap duration, previous lap duration with line break
-void printRunningInfo(Stream& s,
-                      Stopwatch::State state,
-                      size_t lapNumber,
-                      Stopwatch::Duration totalDuration,
-                      Stopwatch::Duration lapDuration) {
+void printRunningInfo(
+    Stream& s, Stopwatch::State state, size_t lapNumber, Duration totalDuration, Duration lapDuration) {
     s.printf("State: %s", toString(state));
     s.print(" | ");
     printTotalDuration(s, totalDuration);
@@ -64,14 +46,15 @@ void Stopwatch::updateElapsedLap() {
     referenceLapMs = now;
 
     // Update entry in laps array
-    laps[lapCount - 1] = Lap {currentLapNumber, toDuration(elapsedLapMs)};
+    laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMillis(elapsedLapMs)};
 }
 
 // ======== PUBLIC METHODS ========
 
 void Stopwatch::handle(size_t argc, const ArgArray& argv) {
     if (argc == 1) {
-        printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
+        printRunningInfo(
+            stream, state, currentLapNumber, Duration::fromMillis(elapsedTotalMs), Duration::fromMillis(elapsedLapMs));
         return;
     } else {
         std::string_view flag = argv[1];
@@ -82,32 +65,48 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
 
         if (flag == "start") {
             start();
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
+            printRunningInfo(stream,
+                             state,
+                             currentLapNumber,
+                             Duration::fromMillis(elapsedTotalMs),
+                             Duration::fromMillis(elapsedLapMs));
             return;
         }
 
         if (flag == "stop") {
             stop();
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
+            printRunningInfo(stream,
+                             state,
+                             currentLapNumber,
+                             Duration::fromMillis(elapsedTotalMs),
+                             Duration::fromMillis(elapsedLapMs));
             return;
         }
 
         if (flag == "press") {
             press();
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
+            printRunningInfo(stream,
+                             state,
+                             currentLapNumber,
+                             Duration::fromMillis(elapsedTotalMs),
+                             Duration::fromMillis(elapsedLapMs));
             return;
         }
 
         if (flag == "reset") {
             reset();
-            printRunningInfo(stream, state, currentLapNumber, toDuration(elapsedTotalMs), toDuration(elapsedLapMs));
+            printRunningInfo(stream,
+                             state,
+                             currentLapNumber,
+                             Duration::fromMillis(elapsedTotalMs),
+                             Duration::fromMillis(elapsedLapMs));
             return;
         }
 
         if (flag == "lap") {
             if (state == State::STARTED) {
                 // End current lap and print time
-                printLapDuration(stream, currentLapNumber, toDuration(elapsedLapMs));
+                printLapDuration(stream, currentLapNumber, Duration::fromMillis(elapsedLapMs));
                 stream.println();
                 lap();
             } else {
@@ -179,7 +178,7 @@ void Stopwatch::lap() {
 
         // Settle the current lap
         elapsedLapMs += now - referenceLapMs;
-        laps[lapCount - 1] = Lap {currentLapNumber, toDuration(elapsedLapMs)};
+        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMillis(elapsedLapMs)};
         lapCount++;
         currentLapNumber++;
 
@@ -195,9 +194,9 @@ void Stopwatch::lap() {
     }
 }
 
-Stopwatch::Duration Stopwatch::getTime() {
+Duration Stopwatch::getTime() {
     if (state == State::STARTED) updateElapsedTotal();
-    return toDuration(elapsedTotalMs);
+    return Duration::fromMillis(elapsedTotalMs);
 }
 
 const Stopwatch::LapArray& Stopwatch::getLaps() {
