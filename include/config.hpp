@@ -67,6 +67,9 @@ namespace config {
     inline constexpr const char* TZ                      = "SGT-8";
     inline constexpr unsigned long CLOCK_SYNC_TIMEOUT_MS = 60 * 1000;
 
+    // ======== STOPWATCH ========
+    inline constexpr size_t STOPWATCH_MAX_LAPS = 5;
+
     // ======== OTHER ========
     inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
 }
