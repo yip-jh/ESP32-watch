@@ -29,11 +29,21 @@ Shell::Result Shell::poll() {
             else continue;
         }
 
+        // Handle CRLF
         if (lastCharWasCR && c == '\n') {
             lastCharWasCR = false;
             continue;
         }
         lastCharWasCR = c == '\r';
+
+        // Handle backspace / del
+        if (c == '\b' || c == 127) {
+            if (lineLength > 0) {
+                --lineLength;
+                stream.print("\b \b");
+            }
+            continue;
+        }
 
         if (isTerminator(c)) {
             // Terminate the current line, then parse it
