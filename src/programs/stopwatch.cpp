@@ -38,19 +38,18 @@ void printRunningInfo(Stream& s, Stopwatch* sw) {
 // ======== PRIVATE METHODS ========
 
 void Stopwatch::updateElapsedTotal() {
-    const unsigned long now = millis();
+    const unsigned long now {millis()};
     elapsedTotalMs += now - referenceTotalMs;
     referenceTotalMs = now;
 }
 
 void Stopwatch::updateElapsedLap() {
-    const unsigned long now = millis();
-
+    const unsigned long now {millis()};
     elapsedLapMs += now - referenceLapMs;
     referenceLapMs = now;
 
     // Update entry in laps array
-    laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMillis(elapsedLapMs)};
+    laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
 }
 
 // ======== PUBLIC METHODS ========
@@ -64,11 +63,7 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
         printRunningInfo(stream, this);
         return;
     } else {
-        std::string_view flag = argv[1];
-        if (flag == "state") {
-            stream.printf("State: %s\n", toString(state));
-            return;
-        }
+        std::string_view flag {argv[1]};
 
         if (flag == "start") {
             start();
@@ -163,7 +158,7 @@ void Stopwatch::lap() {
 
         // Settle the current lap
         elapsedLapMs += now - referenceLapMs;
-        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMillis(elapsedLapMs)};
+        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
         lapCount++;
         currentLapNumber++;
 
@@ -181,7 +176,7 @@ void Stopwatch::lap() {
 
 Duration Stopwatch::getTime() {
     if (state == State::STARTED) updateElapsedTotal();
-    return Duration::fromMillis(elapsedTotalMs);
+    return Duration::fromMs(elapsedTotalMs);
 }
 
 const Stopwatch::LapArray& Stopwatch::getLaps() {

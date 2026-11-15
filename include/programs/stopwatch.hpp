@@ -46,8 +46,7 @@ public:
     }
 
     constexpr const char* getFullUsage() const override {
-        return "stopwatch       | Get current stopwatch and lap time\n"
-               "stopwatch state | Get stopwatch state \n"
+        return "stopwatch       | Get current stopwatch state, total and lap time\n"
                "stopwatch start | Start stopwatch \n"
                "stopwatch stop  | Stop stopwatch \n"
                "stopwatch press | Start / stop the stopwatch \n"

@@ -2,6 +2,7 @@
 #include "programs/clock.hpp"
 #include "programs/connection.hpp"
 #include "programs/stopwatch.hpp"
+#include "programs/timer.hpp"
 #include "registry.hpp"
 #include "shell.hpp"
 #include "display/display.hpp"
@@ -26,6 +27,7 @@ Registry registry {Serial};
 WiFiConnection wifi {Serial};
 Clock myClock {Serial, wifi};
 Stopwatch stopwatch {Serial};
+Timer timer {Serial};
 
 // Display and screens
 Display display;
@@ -49,6 +51,7 @@ void setup() {
     if (!registry.add("wifi", wifi)) Serial.println("[SETUP] \"wifi\" not registered");
     if (!registry.add("clock", myClock)) Serial.println("[SETUP] \"clock\" not registered");
     if (!registry.add("stopwatch", stopwatch)) Serial.println("[SETUP] \"stopwatch\" not registered");
+    if (!registry.add("timer", timer)) Serial.println("[SETUP] \"timer\" not registered");
 
     // Add screens
     if (!screenManager.add(clockScreen)) Serial.println("[SETUP] \"clockScreen\" not added");
@@ -61,6 +64,7 @@ void setup() {
 
 void loop() {
     // Update every loop
+    timer.update();
     buttonManager.update();
     screenManager.update();
 

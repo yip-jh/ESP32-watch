@@ -8,7 +8,7 @@ struct Duration {
     uint8_t m {};
     uint8_t h {};
 
-    static Duration fromMillis(unsigned long ms) {
+    static Duration fromMs(unsigned long ms) {
         Duration out {};
         constexpr unsigned long msInOneDay = 24UL * 60 * 60 * 1000;
         if (ms >= msInOneDay) ms = msInOneDay - 1;
@@ -23,7 +23,7 @@ struct Duration {
         return out;
     }
 
-    unsigned long toMillis() const {
+    unsigned long toMs() const {
         return ((h * 60UL + m) * 60 + s) * 1000 + ms;
     }
 };
