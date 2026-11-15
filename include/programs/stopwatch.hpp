@@ -65,7 +65,9 @@ public:
     void reset();  ///< Reset start and lap time, clear stored laps
     void lap();    ///< Store current lap time
 
-    Duration getTime();        ///< Get current total time
-    const LapArray& getLaps(); ///< Get array of formatted lap timings
-    State getState() const;    ///< Get stopwatch state (started, stopped or reset)
+    Duration getTime();                    ///< Get current total time
+    const LapArray& getLaps();             ///< Get array of formatted lap timings
+    const Stopwatch::Lap& getCurrentLap(); ///< Get current lap
+    size_t getLapCount() const;            ///< Get number of laps stored
+    State getState() const;                ///< Get stopwatch state (started, stopped or reset)
 };

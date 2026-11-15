@@ -48,8 +48,7 @@ void setup() {
     // Register programs
     if (!registry.add("wifi", wifi)) Serial.println("[SETUP] \"wifi\" not registered");
     if (!registry.add("clock", myClock)) Serial.println("[SETUP] \"clock\" not registered");
-    if (!registry.add("stopwatch", stopwatch))
-        Serial.println("[SETUP] \"stopwatch\" not registered");
+    if (!registry.add("stopwatch", stopwatch)) Serial.println("[SETUP] \"stopwatch\" not registered");
 
     // Add screens
     if (!screenManager.add(clockScreen)) Serial.println("[SETUP] \"clockScreen\" not added");
@@ -63,7 +62,6 @@ void setup() {
 void loop() {
     // Update every loop
     buttonManager.update();
-    stopwatch.update();
     screenManager.update();
 
     // Update on interval gate
@@ -77,8 +75,7 @@ void loop() {
     // Print button debug output
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) {
         Button::Event event = buttonManager.getEvent(static_cast<config::ButtonName>(i));
-        if (event != Button::Event::NONE)
-            Serial.printf("Button %i event: %d\n", i, static_cast<int>(event));
+        if (event != Button::Event::NONE) Serial.printf("Button %i event: %d\n", i, static_cast<int>(event));
     }
 
     // Handle shell input
