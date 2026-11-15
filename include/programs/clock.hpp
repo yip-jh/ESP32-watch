@@ -38,12 +38,10 @@ public:
     }
 
     constexpr const char* getFullUsage() const override {
-        return "clock time                                 | get time and date \n"
-               "clock state                                | clock status (unset, "
-               "synced, manually set)\n"
-               "clock set <hh> <mm> <ss> <dd> <mm> <yyyy>  | manually set time and date. "
-               "x to skip.\n"
-               "clock sync                                 | sync using timeserver";
+        return "clock time                                 | Get time and date \n"
+               "clock state                                | Clock status (unset, synced, manually set)\n"
+               "clock set <hh> <mm> <ss> <dd> <mm> <yyyy>  | Manually set time and date\n"
+               "clock sync                                 | Sync using timeserver";
     }
 
     void init();
@@ -51,7 +49,7 @@ public:
     void update();
     Clock::State getState() const;
     void sync();
-    void setTime(TimeFields ti); ///< Only the first 6 fields will be used
+    void setTime(TimeFields ti); ///< Set time. No verification, fields are interpreted as is
     bool isSyncing() const;
     TimeFields getTimeFields() const;
 

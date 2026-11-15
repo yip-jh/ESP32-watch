@@ -3,9 +3,10 @@
 
 #include "esp_sntp.h"
 
-#include <charconv>
 #include <string_view>
 #include <time.h>
+
+#include "helpers.hpp"
 
 // ======== HELPERS ========
 
@@ -66,38 +67,18 @@ void Clock::handle(size_t argc, const ArgArray& argv) {
     }
 
     if (flag == "set") {
-        if (argc == 2) {
+        if (argc < 8) {
             stream.println("Usage: clock set <hh> <mm> <ss> <dd> <mm> <yyyy>");
-            stream.println("Use x to leave a field unchanged.");
             return;
         }
 
-        auto parse = [&](int argcRequired, int& field) {
-            int index {argcRequired - 1};
-            if (argc < argcRequired) return true; // Skip
-
-            std::string_view v = argv[index];
-            if (v == "x" || v == "X") return true; // Skip
-
-            int value {};
-            auto [ptr, errorCode] = std::from_chars(v.data(), v.data() + v.size(), value);
-
-            if (errorCode == std::errc {} && ptr == v.data() + v.size()) {
-                field = value;
-                return true; // Success
-            } else {
-                stream.printf("Invalid field: %s\n", argv[index].data());
-                return false; // Error
-            }
-        };
-
         TimeFields now {getTimeFields()};
-        if (!parse(3, now.hour24)) return;
-        if (!parse(4, now.minutes)) return;
-        if (!parse(5, now.seconds)) return;
-        if (!parse(6, now.monthDay)) return;
-        if (!parse(7, now.month)) return;
-        if (!parse(8, now.year)) return;
+        if (!parseInt(argv[2], now.hour24)) return;
+        if (!parseInt(argv[3], now.minutes)) return;
+        if (!parseInt(argv[4], now.seconds)) return;
+        if (!parseInt(argv[5], now.monthDay)) return;
+        if (!parseInt(argv[6], now.month)) return;
+        if (!parseInt(argv[7], now.year)) return;
         setTime(now);
         return;
     }

@@ -35,12 +35,14 @@ inline const char* toMonthString(int tm_mon) {
 /// Contains converted values (correcting tm quirks) and other info for direct usage.
 /// Constructed from a `tm` struct.
 struct TimeFields {
+    // Main info (for setting)
     int seconds {0};
     int minutes {0};
     int hour24 {0};
     int monthDay {1};
     int month {1};
     int year {1970};
+    // Extra info
     int weekday {0};
     const char* weekdayString {""};
     const char* monthString {""};
