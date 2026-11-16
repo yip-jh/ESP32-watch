@@ -15,6 +15,7 @@ static size_t moveRight(size_t current, size_t count) {
 // ======== PUBLIC METHODS ========
 
 void ScreenManager::update() {
+    if (screenCount == 0) return;
     const Screen::Exit exit = screens[currentScreenIndex]->update();
     if (exit == Screen::Exit::LEFT) {
         currentScreenIndex = moveLeft(currentScreenIndex, screenCount);

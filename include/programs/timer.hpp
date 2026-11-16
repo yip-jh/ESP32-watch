@@ -4,6 +4,11 @@
 #include "data/duration.hpp"
 
 /// Single 24-hour timer, maximum 23:59:59
+/// Usage:
+/// Set a non-zero duration using `set(duration)`.
+/// Use the timer (`start()`, `pause()`, `press()`, `reset()`).
+/// Call `update()` regularly to update remaining time.
+/// If `getState()` returns `State::ENDED`, timer is finished.
 class Timer : public Program {
 public:
     enum class State {

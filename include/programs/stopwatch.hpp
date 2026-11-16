@@ -5,8 +5,9 @@
 
 #include <array>
 
-/// 24-hour stopwatch, caps at 23:59:59.999.
-/// If maximum laps is exceeded, truncates earlier laps.
+/// 24-hour stopwatch with lap function.
+/// Maximum time is capped at 23:59:59.999.
+/// Can store up to 8 laps, truncates earliest laps past maximum.
 class Stopwatch : public Program {
 public:
     enum class State {
@@ -57,12 +58,11 @@ public:
 
     void handle(size_t argc, const ArgArray& argv) override;
 
-    void update(); ///< Update stopwatch
-    void start();  ///< Start the stopwatch
-    void stop();   ///< Stop the stopwatch
-    void press();  ///< Start or stop the stopwatch
-    void reset();  ///< Reset start and lap time, clear stored laps
-    void lap();    ///< Store current lap time
+    void start(); ///< Start the stopwatch
+    void stop();  ///< Stop the stopwatch
+    void press(); ///< Start or stop the stopwatch
+    void reset(); ///< Reset start and lap time, clear stored laps
+    void lap();   ///< Store current lap time
 
     Duration getTime();                    ///< Get current total time
     const LapArray& getLaps();             ///< Get array of formatted lap timings
