@@ -64,6 +64,7 @@ void setup() {
 
 void loop() {
     // Update every loop
+    stopwatch.update();
     timer.update();
     buttonManager.update();
     screenManager.update();

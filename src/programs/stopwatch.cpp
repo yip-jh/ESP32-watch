@@ -5,9 +5,10 @@
 
 const char* toString(const Stopwatch::State state) {
     switch (state) {
-        case Stopwatch::State::STARTED: return "Started";
-        case Stopwatch::State::STOPPED: return "Stopped";
         case Stopwatch::State::RESET:   return "Reset";
+        case Stopwatch::State::RUNNING: return "Running";
+        case Stopwatch::State::PAUSED:  return "Stopped";
+        case Stopwatch::State::CAPPED:  return "Capped";
     }
     return "Unknown";
 }
@@ -35,31 +36,10 @@ void printRunningInfo(Stream& s, Stopwatch* sw) {
     s.println();
 }
 
-// ======== PRIVATE METHODS ========
-
-void Stopwatch::updateElapsedTotal() {
-    const unsigned long now {millis()};
-    elapsedTotalMs += now - referenceTotalMs;
-    referenceTotalMs = now;
-}
-
-void Stopwatch::updateElapsedLap() {
-    const unsigned long now {millis()};
-    elapsedLapMs += now - referenceLapMs;
-    referenceLapMs = now;
-
-    // Update entry in laps array
-    laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
-}
-
 // ======== PUBLIC METHODS ========
 
 void Stopwatch::handle(size_t argc, const ArgArray& argv) {
     if (argc == 1) {
-        if (state == State::STARTED) {
-            updateElapsedTotal();
-            updateElapsedLap();
-        }
         printRunningInfo(stream, this);
         return;
     } else {
@@ -90,9 +70,8 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
         }
 
         if (flag == "lap") {
-            if (state == State::STARTED) {
+            if (state == State::RUNNING) {
                 // End current lap and print time
-                updateElapsedLap();
                 printLapDuration(stream, getCurrentLap());
                 stream.println();
                 lap();
@@ -116,30 +95,45 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
     }
 }
 
-void Stopwatch::start() {
-    if (state == State::STARTED) {
-        stream.println("Already started");
-        return;
-    }
+void Stopwatch::update() {
+    if (state == State::RUNNING) {
+        const unsigned long now {millis()};
+        const unsigned long dt {now - referenceMs};
 
-    const unsigned long now {millis()};
-    referenceTotalMs = now;
-    referenceLapMs   = now;
-    state            = State::STARTED;
+        // Update elapsed total
+        elapsedTotalMs += dt;
+        unsigned long msExceeded {};
+        if (elapsedTotalMs > maxMs) {
+            msExceeded     = elapsedTotalMs - maxMs;
+            state          = State::CAPPED;
+            elapsedTotalMs = maxMs;
+        }
+
+        // Update lap total
+        elapsedLapMs += dt - msExceeded;
+        referenceMs = now;
+
+        // Update entry in laps array
+        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
+    }
+}
+
+void Stopwatch::start() {
+    if (state == State::RESET || state == State::PAUSED) {
+        referenceMs = millis();
+        state       = State::RUNNING;
+    } else {
+        stream.printf("Stopwatch is already %s", (state == State::RUNNING) ? "running" : "capped");
+    }
 }
 
 void Stopwatch::stop() {
-    if (state != State::STARTED) {
-        stream.println("Already stopped/reset");
-        return;
-    }
-    updateElapsedTotal();
-    updateElapsedLap();
-    state = State::STOPPED;
+    if (state == State::RUNNING) state = State::PAUSED;
+    else stream.println("Stopwatch is not running");
 }
 
 void Stopwatch::press() {
-    if (state == State::STARTED) stop();
+    if (state == State::RUNNING) stop();
     else start();
 }
 
@@ -153,38 +147,34 @@ void Stopwatch::reset() {
 }
 
 void Stopwatch::lap() {
-    if (state == State::STARTED) {
-        const unsigned long now {millis()};
-
-        // Settle the current lap
-        elapsedLapMs += now - referenceLapMs;
+    if (state == State::RUNNING) {
+        // Add current elapsedLapMs to current lap
         laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
+        elapsedLapMs       = 0;
         lapCount++;
         currentLapNumber++;
 
         // If at max, shift laps left by 1 before adding new lap
-        if (lapCount >= config::STOPWATCH_MAX_LAPS) {
-            for (size_t i = 1; i < lapCount; ++i) laps[i - 1] = laps[i];
-        }
-        laps[lapCount - 1] = Lap {currentLapNumber, 0};
 
-        // Reset duration and reference ms
-        elapsedLapMs   = 0;
-        referenceLapMs = now;
-    }
+        if (lapCount > config::STOPWATCH_MAX_LAPS) {
+            for (size_t i = 1; i < config::STOPWATCH_MAX_LAPS; ++i) laps[i - 1] = laps[i];
+            lapCount = config::STOPWATCH_MAX_LAPS;
+        }
+
+        // Add new lap
+        laps[lapCount - 1] = Lap {currentLapNumber, 0};
+    } else stream.println("Stopwatch is not running");
 }
 
-Duration Stopwatch::getTime() {
-    if (state == State::STARTED) updateElapsedTotal();
+Duration Stopwatch::getTime() const {
     return Duration::fromMs(elapsedTotalMs);
 }
 
-const Stopwatch::LapArray& Stopwatch::getLaps() {
-    if (state == State::STARTED) updateElapsedLap();
+const Stopwatch::LapArray& Stopwatch::getLaps() const {
     return laps;
 }
 
-const Stopwatch::Lap& Stopwatch::getCurrentLap() {
+const Stopwatch::Lap& Stopwatch::getCurrentLap() const {
     return getLaps()[lapCount - 1];
 }
 

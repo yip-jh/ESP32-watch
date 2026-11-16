@@ -7,13 +7,15 @@
 
 /// 24-hour stopwatch with lap function.
 /// Maximum time is capped at 23:59:59.999.
-/// Can store up to 8 laps, truncates earliest laps past maximum.
+/// Can store up to config::STOPWATCH_MAX_LAPS laps.
+/// Truncates earliest laps past maximum.
 class Stopwatch : public Program {
 public:
     enum class State {
         RESET,
-        STARTED,
-        STOPPED,
+        RUNNING,
+        PAUSED,
+        CAPPED,
     };
 
     struct Lap {
@@ -24,10 +26,11 @@ public:
     using LapArray = std::array<Lap, config::STOPWATCH_MAX_LAPS>;
 
 private:
-    unsigned long elapsedTotalMs {};   ///< Total elapsed time, excludes paused time
-    unsigned long elapsedLapMs {};     ///< Current lap elapsed time, excludes paused time
-    unsigned long referenceTotalMs {}; ///< Millis when started / last stopped
-    unsigned long referenceLapMs {};   ///< Millis when started / last stopped
+    const unsigned long maxMs {24UL * 60 * 60 * 1000 - 1}; ///< Maximum storable ms
+
+    unsigned long elapsedTotalMs {}; ///< Total elapsed time, excludes paused time
+    unsigned long elapsedLapMs {};   ///< Current lap elapsed time, excludes paused time
+    unsigned long referenceMs {};    ///< Millis when last updated
 
     State state {State::RESET};
 
@@ -35,9 +38,6 @@ private:
     size_t lapCount {1}; ///< Laps stored. Always at least 1
 
     size_t currentLapNumber {1}; ///< Total laps (can exceed max storable). Starts from 1
-
-    void updateElapsedTotal(); // Add time passed since last reference time, set every start
-    void updateElapsedLap();   // Add time passed since last reference time, set every start
 
 public:
     Stopwatch(Stream& s) : Program {s} {}
@@ -54,19 +54,24 @@ public:
                "stopwatch reset | Reset the stopwatch \n"
                "stopwatch lap   | Lap stopwatch if running or get lap info if stopped\n"
                "stopwatch help  | View full usage";
-    };
+    }
 
     void handle(size_t argc, const ArgArray& argv) override;
 
-    void start(); ///< Start the stopwatch
-    void stop();  ///< Stop the stopwatch
-    void press(); ///< Start or stop the stopwatch
-    void reset(); ///< Reset start and lap time, clear stored laps
-    void lap();   ///< Store current lap time
+    /// Update elapsed times (total and lap).
+    /// If total elapsed time exceedes `maxMs`, caps it at `maxMs`, freezes lap time
+    /// and changes `state` to `CAPPED`.
+    void update();
 
-    Duration getTime();                    ///< Get current total time
-    const LapArray& getLaps();             ///< Get array of formatted lap timings
-    const Stopwatch::Lap& getCurrentLap(); ///< Get current lap
-    size_t getLapCount() const;            ///< Get number of laps stored
-    State getState() const;                ///< Get stopwatch state (started, stopped or reset)
+    void start(); ///< Start the stopwatch if state is currently `RESET`/`PAUSED`
+    void stop();  ///< Stop the stopwatch if state is currently `RUNNING`
+    void press(); ///< Start or stop the stopwatch
+    void reset(); ///< Reset start and lap time, clear stored laps, set state to `RESET`
+    void lap();   ///< Store current lap time if state is currently `RUNNING`
+
+    Duration getTime() const;                    ///< Get current total time
+    const LapArray& getLaps() const;             ///< Get array of formatted lap timings
+    const Stopwatch::Lap& getCurrentLap() const; ///< Get current lap
+    size_t getLapCount() const;                  ///< Get number of laps stored
+    State getState() const;                      ///< Get stopwatch state
 };
