@@ -67,6 +67,11 @@ namespace config {
     inline constexpr const char* TZ                      = "SGT-8";
     inline constexpr unsigned long CLOCK_SYNC_TIMEOUT_MS = 60 * 1000;
 
+    // ======== BLE ========
+    inline constexpr const char* BLE_DEVICE_NAME  = "My Watch";
+    inline constexpr const char* BLE_MANUFACTURER = "Espressif";
+    inline constexpr uint8_t BLE_BATTERY_LEVEL    = 100; ///< Cosmetic, never changes
+
     // ======== STOPWATCH ========
     inline constexpr size_t STOPWATCH_MAX_LAPS = 5;
 

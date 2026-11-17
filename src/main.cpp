@@ -1,6 +1,7 @@
 #include "button.hpp"
 #include "programs/clock.hpp"
 #include "programs/connection.hpp"
+#include "programs/media_controller.hpp"
 #include "programs/stopwatch.hpp"
 #include "programs/timer.hpp"
 #include "registry.hpp"
@@ -28,6 +29,7 @@ WiFiConnection wifi {Serial};
 Clock myClock {Serial, wifi};
 Stopwatch stopwatch {Serial};
 Timer timer {Serial};
+MediaController mediaController {Serial};
 
 // Display and screens
 Display display;
@@ -42,6 +44,7 @@ void setup() {
     buttonManager.init();
     wifi.init();
     myClock.init();
+    mediaController.init();
     display.init();
 
     // Sync clock on start
@@ -52,6 +55,7 @@ void setup() {
     if (!registry.add("clock", myClock)) Serial.println("[SETUP] \"clock\" not registered");
     if (!registry.add("stopwatch", stopwatch)) Serial.println("[SETUP] \"stopwatch\" not registered");
     if (!registry.add("timer", timer)) Serial.println("[SETUP] \"timer\" not registered");
+    if (!registry.add("media", mediaController)) Serial.println("[SETUP] \"media\" not registered");
 
     // Add screens
     if (!screenManager.add(clockScreen)) Serial.println("[SETUP] \"clockScreen\" not added");
@@ -66,6 +70,7 @@ void loop() {
     // Update every loop
     stopwatch.update();
     timer.update();
+    mediaController.update();
     buttonManager.update();
     screenManager.update();
 
