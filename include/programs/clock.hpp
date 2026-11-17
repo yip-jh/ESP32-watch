@@ -11,8 +11,8 @@ class Clock;
 
 #include "data/time_fields.hpp"
 
-/// Access time, manages sync state, executes timeserver synchronization and provides
-/// helpful static functions. Usage:
+/// Access time, manages sync state and executes timeserver synchronization.
+/// Usage:
 /// 1. Call `init()` to set the timeserver from config.
 /// 2. Call `sync()` to trigger time sync. The Clock program will request a WiFi
 /// connection to do this.
@@ -52,6 +52,4 @@ public:
     void setTime(TimeFields ti); ///< Set time. No verification, fields are interpreted as is
     bool isSyncing() const;
     TimeFields getTimeFields() const;
-
-    // ======== PUBLIC STATIC FUNCTIONS ========
 };

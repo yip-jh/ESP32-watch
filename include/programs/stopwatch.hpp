@@ -5,10 +5,12 @@
 
 #include <array>
 
-/// 24-hour stopwatch with lap function.
-/// Maximum time is capped at 23:59:59.999.
-/// Can store up to config::STOPWATCH_MAX_LAPS laps.
-/// Truncates earliest laps past maximum.
+/// 24-hour stopwatch with lap function (capped at 23:59:59.999)
+/// Can store up to config::STOPWATCH_MAX_LAPS laps, truncates earliest laps past maximum.
+/// Usage:
+/// 1. Call update() regularly to update elapsed time.
+/// 2. Use the stopwatch (`start()`, `stop()`, `press()`, `reset()`, `lap()`)
+/// 3. Always check if `getState()` returns `CAPPED` and handle accordingly.
 class Stopwatch : public Program {
 public:
     enum class State {
