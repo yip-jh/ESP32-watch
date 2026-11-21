@@ -23,10 +23,19 @@ protected:
 
     virtual ~Screen() = default; ///< Default virtual destructor
 
-    bool focused {false}; ///< Whether screen is in focus. All activity should be gated by this
+    bool focused {false}; ///< Whether screen is in focus. Set by focus()/unfocus(), read by update()
+
+    virtual void onFocus()   = 0; ///< Focus enter init, called by focus() after focused is set to true
+    virtual void onUnfocus() = 0; ///< Focus exit cleanup, called by unfocus() after focused is set to false
 
 public:
-    virtual void focus()   = 0; ///< Perform focus enter init, then set focused to true
-    virtual void unfocus() = 0; ///< Perform focus exit cleanup, then set focused to false
-    virtual Exit update()  = 0;
+    virtual void focus() final {
+        focused = true;
+        onFocus();
+    }
+    virtual void unfocus() final {
+        focused = false;
+        onUnfocus();
+    }
+    virtual Exit update() = 0;
 };

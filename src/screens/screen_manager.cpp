@@ -20,13 +20,16 @@ void ScreenManager::update() {
 
     const Screen::Exit exit = screens[currentScreenIndex]->update();
 
+    size_t nextScreenIndex {currentScreenIndex};
     if (exit == Screen::Exit::LEFT) {
-        screens[currentScreenIndex]->unfocus();
-        currentScreenIndex = moveLeft(currentScreenIndex, screenCount);
-        screens[currentScreenIndex]->focus();
+        nextScreenIndex = moveLeft(currentScreenIndex, screenCount);
     } else if (exit == Screen::Exit::RIGHT) {
+        nextScreenIndex = moveRight(currentScreenIndex, screenCount);
+    }
+
+    if (nextScreenIndex != currentScreenIndex) {
         screens[currentScreenIndex]->unfocus();
-        currentScreenIndex = moveRight(currentScreenIndex, screenCount);
+        currentScreenIndex = nextScreenIndex;
         screens[currentScreenIndex]->focus();
     }
 }

@@ -6,14 +6,12 @@
 
 static time_t lastSecond {61};
 
-void ClockScreen::focus() {
+void ClockScreen::onFocus() {
     Serial.println("clock screen entered");
-    focused = true;
 }
 
-void ClockScreen::unfocus() {
+void ClockScreen::onUnfocus() {
     Serial.println("clock screen exited");
-    focused = false;
 }
 
 Screen::Exit ClockScreen::update() {

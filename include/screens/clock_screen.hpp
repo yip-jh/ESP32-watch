@@ -9,10 +9,11 @@ class ClockScreen : public Screen {
 private:
     Clock& clock;
 
+    void onFocus() override;
+    void onUnfocus() override;
+
 public:
     ClockScreen(ButtonManager& bm, Display& d, Clock& c) : Screen {bm, d}, clock {c} {}
 
-    void focus() override;
-    void unfocus() override;
     Screen::Exit update() override;
 };
