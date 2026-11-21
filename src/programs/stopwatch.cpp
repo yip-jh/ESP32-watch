@@ -42,57 +42,56 @@ void Stopwatch::handle(size_t argc, const ArgArray& argv) {
     if (argc == 1) {
         printRunningInfo(stream, this);
         return;
-    } else {
-        std::string_view flag {argv[1]};
-
-        if (flag == "start") {
-            start();
-            printRunningInfo(stream, this);
-            return;
-        }
-
-        if (flag == "stop") {
-            stop();
-            printRunningInfo(stream, this);
-            return;
-        }
-
-        if (flag == "press") {
-            press();
-            printRunningInfo(stream, this);
-            return;
-        }
-
-        if (flag == "reset") {
-            reset();
-            printRunningInfo(stream, this);
-            return;
-        }
-
-        if (flag == "lap") {
-            if (state == State::RUNNING) {
-                // End current lap and print time
-                printLapDuration(stream, getCurrentLap());
-                stream.println();
-                lap();
-            } else {
-                // Print time for all laps
-                for (size_t i = 0; i < lapCount; ++i) {
-                    auto lap = laps[i];
-                    printLapDuration(stream, lap);
-                    stream.println();
-                }
-            }
-            return;
-        }
-
-        if (flag == "help") {
-            stream.println(getFullUsage());
-            return;
-        }
-
-        stream.printf("unknown flag: %s\n", flag.data());
     }
+    std::string_view flag {argv[1]};
+
+    if (flag == "start") {
+        start();
+        printRunningInfo(stream, this);
+        return;
+    }
+
+    if (flag == "stop") {
+        stop();
+        printRunningInfo(stream, this);
+        return;
+    }
+
+    if (flag == "press") {
+        press();
+        printRunningInfo(stream, this);
+        return;
+    }
+
+    if (flag == "reset") {
+        reset();
+        printRunningInfo(stream, this);
+        return;
+    }
+
+    if (flag == "lap") {
+        if (state == State::RUNNING) {
+            // End current lap and print time
+            printLapDuration(stream, getCurrentLap());
+            stream.println();
+            lap();
+        } else {
+            // Print time for all laps
+            for (size_t i = 0; i < lapCount; ++i) {
+                auto lap = laps[i];
+                printLapDuration(stream, lap);
+                stream.println();
+            }
+        }
+        return;
+    }
+
+    if (flag == "help") {
+        stream.println(getFullUsage());
+        return;
+    }
+
+    stream.printf("unknown flag: %s\n", flag.data());
 }
 
 void Stopwatch::update() {
@@ -128,13 +127,17 @@ void Stopwatch::start() {
 }
 
 void Stopwatch::stop() {
-    if (state == State::RUNNING) state = State::PAUSED;
-    else stream.println("Stopwatch is not running");
+    if (state == State::RUNNING)
+        state = State::PAUSED;
+    else
+        stream.println("Stopwatch is not running");
 }
 
 void Stopwatch::press() {
-    if (state == State::RUNNING) stop();
-    else start();
+    if (state == State::RUNNING)
+        stop();
+    else
+        start();
 }
 
 void Stopwatch::reset() {
@@ -163,7 +166,8 @@ void Stopwatch::lap() {
 
         // Add new lap
         laps[lapCount - 1] = Lap {currentLapNumber, 0};
-    } else stream.println("Stopwatch is not running");
+    } else
+        stream.println("Stopwatch is not running");
 }
 
 Duration Stopwatch::getTime() const {

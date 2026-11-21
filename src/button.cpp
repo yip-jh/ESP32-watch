@@ -21,25 +21,28 @@ static void updateButton(Button& b) {
     const Button::State previousState = b.state;
 
     // Update raw value
-    if (oldRawValue != b.newRawValue) b.rawEdgeTime = now;
+    if (oldRawValue != b.newRawValue)
+        b.rawEdgeTime = now;
 
     // Update pressed if raw value is consistent
     else if (now - b.rawEdgeTime >= config::BUTTON_DEBOUNCE_MS) {
         b.pressed = newRawValue;
-        if (!oldPressed && newRawValue) b.pressedTime = now;
+        if (!oldPressed && newRawValue)
+            b.pressedTime = now;
     }
 
     // Update state
-    b.state = (!b.pressed)                                      ? Button::State::NOT_PRESSED
-              : (now - b.pressedTime >= config::BUTTON_HOLD_MS) ? Button::State::HELD
-                                                                : Button::State::PRESSED;
+    b.state = (!b.pressed) ? Button::State::NOT_PRESSED : (now - b.pressedTime >= config::BUTTON_HOLD_MS) ? Button::State::HELD : Button::State::PRESSED;
 
     // Step 3: Update event
-    if (!oldPressed && b.pressed) b.event = Button::Event::PRESSED;
-    else if (oldPressed && !b.pressed) {
+    if (!oldPressed && b.pressed)
+        b.event = Button::Event::PRESSED;
+    else if (oldPressed && !b.pressed)
         b.event = (previousState == Button::State::HELD) ? Button::Event::HOLD_RELEASED : Button::Event::PRESS_RELEASED;
-    } else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD) b.event = Button::Event::HELD;
-    else b.event = Button::Event::NONE;
+    else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD)
+        b.event = Button::Event::HELD;
+    else
+        b.event = Button::Event::NONE;
 
     // Step 4: Update last raw value
     b.oldRawValue = b.newRawValue;
@@ -66,6 +69,8 @@ void ButtonManager::update() {
 
 Button::Event ButtonManager::getEvent(config::ButtonName name) const {
     size_t index = static_cast<size_t>(name);
-    if (index < config::BUTTON_COUNT) return buttons[index].event;
-    else return Button::Event::NONE;
+    if (index < config::BUTTON_COUNT)
+        return buttons[index].event;
+    else
+        return Button::Event::NONE;
 }

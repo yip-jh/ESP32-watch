@@ -51,7 +51,8 @@ void WiFiConnection::handle(size_t argc, const ArgArray& argv) {
 
     if (flag == "connect") {
         bool registered = request(this);
-        if (!registered) stream.println("[WIFI] client list full");
+        if (!registered)
+            stream.println("[WIFI] client list full");
         return;
     }
 
@@ -93,11 +94,13 @@ void WiFiConnection::init() {
 bool WiFiConnection::request(Program* program) {
     // Return true if the program is already registered
     for (size_t i = 0; i < clientCount; ++i) {
-        if (clients[i] == program) return true;
+        if (clients[i] == program)
+            return true;
     }
 
     // Return false if space is unavailable
-    if (clientCount >= config::WIFI_MAX_CLIENTS) return false;
+    if (clientCount >= config::WIFI_MAX_CLIENTS)
+        return false;
 
     // Register the program
     clients[clientCount++] = program;
@@ -108,8 +111,7 @@ void WiFiConnection::finish(Program* program) {
     // Find the index of the program
     for (size_t i = 0; i < clientCount; ++i) {
         if (clients[i] == program) {
-            clients[i] = clients[--clientCount]; // Move the last program into the
-                                                 // removed-from slot
+            clients[i] = clients[--clientCount]; // Move the last program into the removed-from slot
             return;
         }
     }

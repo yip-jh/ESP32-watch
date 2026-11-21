@@ -15,13 +15,15 @@ static size_t moveRight(size_t current, size_t count) {
 // ======== PUBLIC METHODS ========
 
 void ScreenManager::update() {
-    if (screenCount == 0) return;
+    if (screenCount == 0)
+        return;
+
     const Screen::Exit exit = screens[currentScreenIndex]->update();
+
     if (exit == Screen::Exit::LEFT) {
         screens[currentScreenIndex]->unfocus();
         currentScreenIndex = moveLeft(currentScreenIndex, screenCount);
         screens[currentScreenIndex]->focus();
-
     } else if (exit == Screen::Exit::RIGHT) {
         screens[currentScreenIndex]->unfocus();
         currentScreenIndex = moveRight(currentScreenIndex, screenCount);
@@ -30,8 +32,12 @@ void ScreenManager::update() {
 }
 
 bool ScreenManager::add(Screen& screen) {
-    if (screenCount >= config::MAX_SCREENS) return false;
+    if (screenCount >= config::MAX_SCREENS)
+        return false;
+
     screens[screenCount++] = &screen;
-    if (screenCount == 1) screen.focus(); // Focus the first screen
+    if (screenCount == 1)
+        screen.focus(); // Focus the first screen
+
     return true;
 }

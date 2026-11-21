@@ -22,15 +22,7 @@ static constexpr const char* stateToString(Clock::State state) {
 static void printTimeFields(Stream& stream, const TimeFields& tf) {
     const char* formatString = "%s, %i:%02i:%02i %s, %02i %s %04i\n";
     // e.g. Monday, 24 Jan 1990, 10:25:37 am
-    stream.printf(formatString,
-                  tf.weekdayString,
-                  tf.hour12,
-                  tf.minutes,
-                  tf.seconds,
-                  tf.isAm ? "am" : "pm",
-                  tf.monthDay,
-                  tf.monthString,
-                  tf.year);
+    stream.printf(formatString, tf.weekdayString, tf.hour12, tf.minutes, tf.seconds, tf.isAm ? "am" : "pm", tf.monthDay, tf.monthString, tf.year);
 }
 
 static tm getTm() {
@@ -61,7 +53,8 @@ void Clock::handle(size_t argc, const ArgArray& argv) {
 
     if (flag == "state") {
         stream.printf("[CLOCK] %s", stateToString(state));
-        if (syncing) stream.print(" (syncing)");
+        if (syncing)
+            stream.print(" (syncing)");
         stream.println();
         return;
     }
@@ -73,12 +66,18 @@ void Clock::handle(size_t argc, const ArgArray& argv) {
         }
 
         TimeFields now {getTimeFields()};
-        if (!parseInt(argv[2], now.hour24)) return;
-        if (!parseInt(argv[3], now.minutes)) return;
-        if (!parseInt(argv[4], now.seconds)) return;
-        if (!parseInt(argv[5], now.monthDay)) return;
-        if (!parseInt(argv[6], now.month)) return;
-        if (!parseInt(argv[7], now.year)) return;
+        if (!parseInt(argv[2], now.hour24))
+            return;
+        if (!parseInt(argv[3], now.minutes))
+            return;
+        if (!parseInt(argv[4], now.seconds))
+            return;
+        if (!parseInt(argv[5], now.monthDay))
+            return;
+        if (!parseInt(argv[6], now.month))
+            return;
+        if (!parseInt(argv[7], now.year))
+            return;
         setTime(now);
         return;
     }

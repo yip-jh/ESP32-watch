@@ -25,8 +25,10 @@ Shell::Result Shell::poll() {
         int c {stream.read()};
         if (discarding) {
             // A terminator ends the discarding phase
-            if (isTerminator(c)) discarding = false;
-            else continue;
+            if (isTerminator(c)) {
+                discarding = false;
+            }
+            continue;
         }
 
         // Handle CRLF

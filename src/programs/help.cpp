@@ -14,6 +14,8 @@ void Help::handle(size_t argc, const ArgArray& argv) {
 
     // help <command>: Print detailed info of one command
     Program* target = self.find(argv[1]);
-    if (target != nullptr) stream.println(target->getFullUsage());
-    else stream.printf("[HELP] command not found: %s\n", argv[1].data());
+    if (target != nullptr)
+        stream.println(target->getFullUsage());
+    else
+        stream.printf("[HELP] command not found: %s\n", argv[1].data());
 }

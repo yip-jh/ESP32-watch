@@ -28,7 +28,8 @@ Screen::Exit ClockScreen::update() {
         }
 
         TimeFields tf = clock.getTimeFields();
-        if (lastSecond == tf.seconds) return exit;
+        if (lastSecond == tf.seconds)
+            return exit;
         lastSecond = tf.seconds;
 
         char timeString[64];
@@ -36,22 +37,13 @@ Screen::Exit ClockScreen::update() {
         // e.g. Monday
         // 24 Jan 1990
         // 10:25:37 am
-        snprintf(timeString,
-                 64,
-                 formatString,
-                 tf.weekdayString,
-                 tf.hour12,
-                 tf.minutes,
-                 tf.seconds,
-                 tf.isAm ? "am" : "pm",
-                 tf.monthDay,
-                 tf.monthString,
-                 tf.year);
+        snprintf(timeString, 64, formatString, tf.weekdayString, tf.hour12, tf.minutes, tf.seconds, tf.isAm ? "am" : "pm", tf.monthDay, tf.monthString, tf.year);
 
         display.fill(0xffff);
         display.drawText(20, 80, timeString, 2, 0x1234);
 
-        if (clock.isSyncing()) display.drawText(5, 30, "syncing", 2, 0xf800);
+        if (clock.isSyncing())
+            display.drawText(5, 30, "syncing", 2, 0xf800);
 
         switch (clock.getState()) {
             case Clock::State::MANUAL: {

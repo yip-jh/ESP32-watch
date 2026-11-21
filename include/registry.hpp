@@ -27,10 +27,10 @@ private:
     Help help;
 
 public:
-    explicit Registry(Stream& s) :
-        help(*this, s) // Create internal Help program instance
-    {
-        if (!add("help", help)) s.println("[REGISTRY] \"help\" not registered");
+    /// Creates internal Help program instance
+    explicit Registry(Stream& s) : help(*this, s) {
+        if (!add("help", help))
+            s.println("[REGISTRY] \"help\" not registered");
     }
 
     Registry(const Registry&)            = delete; // Delete copy construction

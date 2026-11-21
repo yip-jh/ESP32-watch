@@ -11,7 +11,8 @@ struct Duration {
     static Duration fromMs(unsigned long ms) {
         Duration out {};
         constexpr unsigned long msInOneDay = 24UL * 60 * 60 * 1000;
-        if (ms >= msInOneDay) ms = msInOneDay - 1;
+        if (ms >= msInOneDay)
+            ms = msInOneDay - 1;
 
         // Fill fields
         out.h  = ms / (60UL * 60 * 1000);

@@ -16,7 +16,8 @@ bool Registry::add(std::string_view name, Program& program) {
 Program* Registry::find(std::string_view name) const {
     for (size_t i = 0; i < programCount; ++i) {
         const Entry& entry = programEntries[i];
-        if (entry.name == name) return entry.program;
+        if (entry.name == name)
+            return entry.program;
     }
     return nullptr;
 }

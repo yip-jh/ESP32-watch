@@ -58,33 +58,24 @@ void Timer::handle(size_t argc, const ArgArray& argv) {
     std::string_view flag {argv[1]};
 
     if (flag == "set") {
-        if (argc < 5) {
+        if (argc < 5)
             stream.println("Usage: timer set <hh> <mm> <ss>");
-            return;
+        else {
+            int hours;
+            int minutes;
+            int seconds;
+
+            if (!parseInt(argv[2], hours) || hours < 0 || hours > 23)
+                stream.println("<hh> is invalid or outside valid range (0-23)");
+            else if (!parseInt(argv[3], minutes) || minutes < 0 || minutes > 59)
+                stream.println("<mm> is invalid or outside valid range (0-59)");
+            else if (!parseInt(argv[4], seconds) || seconds < 0 || seconds > 59)
+                stream.println("<ss> is invalid or outside valid range (0-59)");
+            else {
+                set({0, static_cast<uint8_t>(seconds), static_cast<uint8_t>(minutes), static_cast<uint8_t>(hours)});
+                printRunningInfo(stream, this);
+            }
         }
-
-        int hours;
-        int minutes;
-        int seconds;
-
-        if (!parseInt(argv[2], hours) || hours < 0 || hours > 23) {
-            stream.println("<hh> is invalid or outside valid range (0-23)");
-            return;
-        }
-
-        if (!parseInt(argv[3], minutes) || minutes < 0 || minutes > 59) {
-            stream.println("<mm> is invalid or outside valid range (0-259)");
-            return;
-        }
-
-        if (!parseInt(argv[4], seconds) || seconds < 0 || seconds > 59) {
-            stream.println("<ss> is invalid or outside valid range (0-59)");
-            return;
-        }
-
-        set({0, static_cast<uint8_t>(seconds), static_cast<uint8_t>(minutes), static_cast<uint8_t>(hours)});
-        printRunningInfo(stream, this);
-        return;
     }
 
     if (flag == "reset") {
@@ -94,9 +85,12 @@ void Timer::handle(size_t argc, const ArgArray& argv) {
     }
 
     if (flag == "start") {
-        if (state == State::ENDED) stream.println("Timer ended, reset first");
-        else if (!start()) stream.println("Failed to start: Duration is set to 0");
-        else printRunningInfo(stream, this);
+        if (state == State::ENDED)
+            stream.println("Timer ended, reset first");
+        else if (!start())
+            stream.println("Failed to start: Duration is set to 0");
+        else
+            printRunningInfo(stream, this);
         return;
     }
 
@@ -131,13 +125,18 @@ void Timer::reset() {
 }
 
 void Timer::press() {
-    if (state == State::RUNNING) pause();
-    else if (state == State::RESET || state == State::PAUSED) start();
-    else if (state == State::ENDED) reset();
+    if (state == State::RUNNING)
+        pause();
+    else if (state == State::RESET || state == State::PAUSED)
+        start();
+    else if (state == State::ENDED)
+        reset();
 }
 
 bool Timer::start() {
-    if (state == State::RESET && remainingMs == 0) return false; // If start duration is 0
+    if (state == State::RESET && remainingMs == 0)
+        return false; // If start duration is 0
+
     if (state == State::RESET || state == State::PAUSED) {
         referenceMillis = millis();
         state           = State::RUNNING;
@@ -158,7 +157,9 @@ Duration Timer::getStartDuration() const {
 }
 
 Duration Timer::getRemainingTime() {
-    if (state == State::RUNNING) updateRemainingTime();
+    if (state == State::RUNNING)
+        updateRemainingTime();
+
     return Duration::fromMs(remainingMs);
 }
 

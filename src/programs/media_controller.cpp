@@ -32,46 +32,63 @@ void MediaController::handle(size_t argc, const ArgArray& argv) {
     }
 
     auto tryMediaFn = [this](auto fn) {
-        if (!connected) stream.println("[MEDIA] Not connected");
-        else (this->*fn)();
+        if (!connected)
+            stream.println("[MEDIA] Not connected");
+        else
+            (this->*fn)();
     };
 
-    if (flag == "play") tryMediaFn(&MediaController::play_pause);
-    else if (flag == "prev") tryMediaFn(&MediaController::prev);
-    else if (flag == "next") tryMediaFn(&MediaController::next);
-    else if (flag == "forward") tryMediaFn(&MediaController::forward);
-    else if (flag == "rewind") tryMediaFn(&MediaController::rewind);
-    else if (flag == "louder") tryMediaFn(&MediaController::louder);
-    else if (flag == "softer") tryMediaFn(&MediaController::softer);
-    else stream.printf("unknown flag: %s\n", flag.data());
+    if (flag == "play")
+        tryMediaFn(&MediaController::play_pause);
+    else if (flag == "prev")
+        tryMediaFn(&MediaController::prev);
+    else if (flag == "next")
+        tryMediaFn(&MediaController::next);
+    else if (flag == "forward")
+        tryMediaFn(&MediaController::forward);
+    else if (flag == "rewind")
+        tryMediaFn(&MediaController::rewind);
+    else if (flag == "louder")
+        tryMediaFn(&MediaController::louder);
+    else if (flag == "softer")
+        tryMediaFn(&MediaController::softer);
+    else
+        stream.printf("unknown flag: %s\n", flag.data());
 }
 
 void MediaController::play_pause() {
-    if (connected) keyboard.tap(MEDIA_PLAY_PAUSE);
+    if (connected)
+        keyboard.tap(MEDIA_PLAY_PAUSE);
 }
 
 void MediaController::prev() {
-    if (connected) keyboard.tap(MEDIA_PREV_TRACK);
+    if (connected)
+        keyboard.tap(MEDIA_PREV_TRACK);
 }
 
 void MediaController::next() {
-    if (connected) keyboard.tap(MEDIA_NEXT_TRACK);
+    if (connected)
+        keyboard.tap(MEDIA_NEXT_TRACK);
 }
 
 void MediaController::forward() {
-    if (connected) keyboard.tap(MEDIA_FAST_FORWARD);
+    if (connected)
+        keyboard.tap(MEDIA_FAST_FORWARD);
 }
 
 void MediaController::rewind() {
-    if (connected) keyboard.tap(MEDIA_REWIND);
+    if (connected)
+        keyboard.tap(MEDIA_REWIND);
 }
 
 void MediaController::louder() {
-    if (connected) keyboard.tap(MEDIA_VOLUME_UP);
+    if (connected)
+        keyboard.tap(MEDIA_VOLUME_UP);
 }
 
 void MediaController::softer() {
-    if (connected) keyboard.tap(MEDIA_VOLUME_DOWN);
+    if (connected)
+        keyboard.tap(MEDIA_VOLUME_DOWN);
 }
 
 bool MediaController::isConnected() const {
