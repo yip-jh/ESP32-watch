@@ -39,13 +39,14 @@ ClockScreen clockScreen {buttonManager, display, myClock};
 
 void setup() {
     Serial.begin(config::SERIAL_BAUD);
+    Serial.setTxTimeoutMs(0); // Stops blocking when not monitoring
 
     // Initialize
+    display.init(); // Initialize first for big framebuffer
     buttonManager.init();
     wifi.init();
     myClock.init();
     mediaController.init();
-    display.init();
 
     // Sync clock on start
     myClock.sync();

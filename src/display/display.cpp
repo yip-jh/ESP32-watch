@@ -19,8 +19,17 @@ void Display::init() {
     st7789.init(config::TFT_WIDTH, config::TFT_HEIGHT);
     st7789.setRotation(config::TFT_ROTATION);
 
-    // Clear screen
-    st7789.fillScreen(ST77XX_BLACK);
+    // Init framebuffer
+    canvas = new GFXcanvas16(config::TFT_WIDTH, config::TFT_HEIGHT);
+    if (canvas && canvas->getBuffer()) {
+        gfx = canvas;
+    } else {
+        gfx = &st7789;
+    }
+}
+
+void Display::render() {
+    if (canvas && canvas->getBuffer()) st7789.drawRGBBitmap(0, 0, canvas->getBuffer(), config::TFT_WIDTH, config::TFT_HEIGHT);
 }
 
 // ======== API ========
@@ -30,13 +39,15 @@ void Display::setBrightness(uint8_t brightness) {
 };
 
 void Display::fill(uint16_t color) {
-    st7789.fillScreen(color);
+    if (!gfx) return;
+    gfx->fillScreen(color);
 }
 
 void Display::drawText(int x, int y, const char* text, uint8_t size, uint16_t color, bool fill, uint16_t bgColor) {
-    if (fill) st7789.setTextColor(color, bgColor);
-    else st7789.setTextColor(color);
-    st7789.setTextSize(size);
-    st7789.setCursor(x, y);
-    st7789.print(text);
+    if (!gfx) return;
+    if (fill) gfx->setTextColor(color, bgColor);
+    else gfx->setTextColor(color);
+    gfx->setTextSize(size);
+    gfx->setCursor(x, y);
+    gfx->print(text);
 }

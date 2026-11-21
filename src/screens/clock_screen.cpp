@@ -64,6 +64,8 @@ Screen::Exit ClockScreen::update() {
                 display.drawText(5, 5, "state: SYNCED", 2, 0x07e0);
             } break;
         }
+
+        display.render();
     }
     return exit;
 }
