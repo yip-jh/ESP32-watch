@@ -7,8 +7,9 @@
 /// BLE HID media controller.
 /// Monitors BLE connection to an external device and sends media commands.
 /// Usage:
-/// 1. Call `init()` in setup.
+/// 1. Call `begin()` in setup to init and start advertising.
 /// 2. Call `update()` in loop (updates BLE connection state).
+/// 3. Call `end()` to stop advertising.
 class MediaController : public Program {
 private:
     HijelHID_BLEKeyboard keyboard;
@@ -18,11 +19,13 @@ public:
     explicit MediaController(Stream& s) : Program {s}, keyboard {config::BLE_DEVICE_NAME, config::BLE_MANUFACTURER, config::BLE_BATTERY_LEVEL} {}
 
     constexpr const char* getUsage() const override {
-        return "media [play|prev|next|forward|rewind|louder|softer|help]";
+        return "media [begin|end|play|prev|next|forward|rewind|louder|softer|help]";
     }
 
     constexpr const char* getFullUsage() const override {
         return "media         | Get BLE connection status\n"
+               "media begin   | Start BLE advertising\n"
+               "media end     | Stop BLE advertising\n"
                "media play    | Play / pause\n"
                "media prev    | Previous track\n"
                "media next    | Next track\n"
@@ -33,7 +36,8 @@ public:
                "media help    | View full usage";
     }
 
-    void init();
+    void begin();  ///< Start BLE advertising (keyboard.begin())
+    void end();    ///< Stop BLE advertising (keyboard.end())
     void update(); ///< Update BLE connection state
     void handle(size_t argc, const ArgArray& argv) override;
 

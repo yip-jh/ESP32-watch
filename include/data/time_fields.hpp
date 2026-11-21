@@ -63,7 +63,7 @@ struct TimeFields {
         out.weekdayString = toWeekdayString(t.tm_wday);
         out.monthString   = toMonthString(t.tm_mon + 1);
         out.hour12        = t.tm_hour == 0 ? 12 : (t.tm_hour >= 13 ? t.tm_hour - 12 : t.tm_hour);
-        out.isAm          = t.tm_hour < 13;
+        out.isAm          = t.tm_hour < 12;
         return out;
     }
 

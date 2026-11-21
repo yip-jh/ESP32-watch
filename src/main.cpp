@@ -46,26 +46,29 @@ void setup() {
     buttonManager.init();
     wifi.init();
     myClock.init();
-    mediaController.init();
 
     // Sync clock on start
     myClock.sync();
 
     // Register programs
-    if (!registry.add("wifi", wifi))
-        Serial.println("[SETUP] \"wifi\" not registered");
-    if (!registry.add("clock", myClock))
-        Serial.println("[SETUP] \"clock\" not registered");
-    if (!registry.add("stopwatch", stopwatch))
-        Serial.println("[SETUP] \"stopwatch\" not registered");
-    if (!registry.add("timer", timer))
-        Serial.println("[SETUP] \"timer\" not registered");
-    if (!registry.add("media", mediaController))
-        Serial.println("[SETUP] \"media\" not registered");
+    auto registerProgram = [&](const char* name, Program& program) {
+        if (!registry.add(name, program))
+            Serial.printf("[SETUP] \"%s\" not registered\n", name);
+    };
+
+    registerProgram("wifi", wifi);
+    registerProgram("clock", myClock);
+    registerProgram("stopwatch", stopwatch);
+    registerProgram("timer", timer);
+    registerProgram("media", mediaController);
 
     // Add screens
-    if (!screenManager.add(clockScreen))
-        Serial.println("[SETUP] \"clockScreen\" not added");
+    auto registerScreen = [&](const char* name, Screen& screen) {
+        if (!screenManager.add(screen))
+            Serial.printf("[SETUP] \"%s\" not registered\n", name);
+    };
+
+    registerScreen("clockScreen", clockScreen);
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);

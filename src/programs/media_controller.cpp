@@ -6,8 +6,13 @@
 
 // ======== PUBLIC METHODS ========
 
-void MediaController::init() {
+void MediaController::begin() {
     keyboard.begin();
+}
+
+void MediaController::end() {
+    keyboard.end();
+    connected = false;
 }
 
 void MediaController::update() {
@@ -28,6 +33,16 @@ void MediaController::handle(size_t argc, const ArgArray& argv) {
 
     if (flag == "help") {
         stream.println(getFullUsage());
+        return;
+    }
+
+    if (flag == "begin") {
+        begin();
+        return;
+    }
+
+    if (flag == "end") {
+        end();
         return;
     }
 
