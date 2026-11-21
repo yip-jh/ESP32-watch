@@ -1,6 +1,6 @@
 .PHONY: all build upload run monitor clean test
 
-BOARD ?= esp32doit-devkit-v1
+BOARD ?= seeed_xiao_esp32_s3_plus
 PIO ?= pio
 
 all: run monitor

@@ -10,7 +10,7 @@ private:
     Adafruit_ST7789 st7789;
 
 public:
-    Display() : st7789(&SPI, config::TFT_CS, config::TFT_DC, config::TFT_RST) {}
+    Display() : st7789(&SPI, config::TFT_CS, config::TFT_DC, config::TFT_RES) {}
 
     void init();
 
@@ -19,11 +19,5 @@ public:
     void setBrightness(uint8_t brightness);
     void fill(uint16_t color);
 
-    void drawText(int x,
-                  int y,
-                  const char* text,
-                  uint8_t size,
-                  uint16_t color,
-                  bool fill        = false,
-                  uint16_t bgColor = 0);
+    void drawText(int x, int y, const char* text, uint8_t size, uint16_t color, bool fill = false, uint16_t bgColor = 0);
 };

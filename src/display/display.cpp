@@ -13,7 +13,7 @@ void Display::init() {
     analogWrite(config::TFT_BLK, config::TFT_BLK_DEFAULT_LEVEL);
 
     // Init SPI
-    SPI.begin(config::TFT_SCK, -1, config::TFT_MOSI, config::TFT_CS);
+    SPI.begin(config::TFT_SCL, -1, config::TFT_SDA, config::TFT_CS);
 
     // Init screen
     st7789.init(config::TFT_WIDTH, config::TFT_HEIGHT);
@@ -33,8 +33,7 @@ void Display::fill(uint16_t color) {
     st7789.fillScreen(color);
 }
 
-void Display::drawText(
-    int x, int y, const char* text, uint8_t size, uint16_t color, bool fill, uint16_t bgColor) {
+void Display::drawText(int x, int y, const char* text, uint8_t size, uint16_t color, bool fill, uint16_t bgColor) {
     if (fill) st7789.setTextColor(color, bgColor);
     else st7789.setTextColor(color);
     st7789.setTextSize(size);

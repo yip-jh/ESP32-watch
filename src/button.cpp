@@ -37,10 +37,8 @@ static void updateButton(Button& b) {
     // Step 3: Update event
     if (!oldPressed && b.pressed) b.event = Button::Event::PRESSED;
     else if (oldPressed && !b.pressed) {
-        b.event = (previousState == Button::State::HELD) ? Button::Event::HOLD_RELEASED
-                                                         : Button::Event::PRESS_RELEASED;
-    } else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD)
-        b.event = Button::Event::HELD;
+        b.event = (previousState == Button::State::HELD) ? Button::Event::HOLD_RELEASED : Button::Event::PRESS_RELEASED;
+    } else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD) b.event = Button::Event::HELD;
     else b.event = Button::Event::NONE;
 
     // Step 4: Update last raw value
@@ -52,14 +50,13 @@ static void updateButton(Button& b) {
 void ButtonManager::init() {
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) {
         // Set pin modes
-        pinMode(config::BUTTONS[i].pin, INPUT_PULLUP);
+        pinMode(config::BUTTONS[i].pin, config::BUTTON_ACTIVE_LOW ? INPUT_PULLUP : INPUT_PULLDOWN);
 
         // Add buttons
         buttons[i] = Button {config::BUTTONS[i].name, config::BUTTONS[i].pin};
 
         // Set up interrupts
-        attachInterruptArg(
-            digitalPinToInterrupt(config::BUTTONS[i].pin), onChange, (void*)&buttons[i], CHANGE);
+        attachInterruptArg(digitalPinToInterrupt(config::BUTTONS[i].pin), onChange, (void*)&buttons[i], CHANGE);
     }
 }
 

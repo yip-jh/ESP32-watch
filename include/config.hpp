@@ -8,12 +8,13 @@ namespace config {
     inline constexpr int16_t TFT_WIDTH  = 240;
     inline constexpr int16_t TFT_HEIGHT = 240;
 
-    inline constexpr uint8_t TFT_SCK  = 4;
-    inline constexpr uint8_t TFT_MOSI = 16;
-    inline constexpr uint8_t TFT_CS   = 18;
-    inline constexpr uint8_t TFT_DC   = 5;
-    inline constexpr uint8_t TFT_RST  = 17;
-    inline constexpr uint8_t TFT_BLK  = 19;
+    // XIAO ESP32S3 Plus               GPIO    DX
+    inline constexpr uint8_t TFT_SCL = 1; ///< D0
+    inline constexpr uint8_t TFT_SDA = 2; ///< D1
+    inline constexpr uint8_t TFT_RES = 3; ///< D2
+    inline constexpr uint8_t TFT_DC  = 4; ///< D3
+    inline constexpr uint8_t TFT_CS  = 5; ///< D4
+    inline constexpr uint8_t TFT_BLK = 6; ///< D5
 
     inline constexpr uint8_t TFT_ROTATION          = 2;
     inline constexpr uint8_t TFT_BLK_DEFAULT_LEVEL = 80;
@@ -34,9 +35,10 @@ namespace config {
     };
 
     inline constexpr ButtonConfig BUTTONS[] = {
-        {ButtonName::LEFT, 21},
-        {ButtonName::CENTER, 22},
-        {ButtonName::RIGHT, 23},
+        //                 GPIO       DX
+        {ButtonName::LEFT, 9},   ///< D10
+        {ButtonName::CENTER, 8}, ///< D9
+        {ButtonName::RIGHT, 7},  ///< D8
     };
 
     inline constexpr size_t BUTTON_COUNT              = std::size(BUTTONS);
@@ -69,7 +71,7 @@ namespace config {
 
     // ======== BLE ========
     inline constexpr const char* BLE_DEVICE_NAME  = "My Watch";
-    inline constexpr const char* BLE_MANUFACTURER = "Espressif";
+    inline constexpr const char* BLE_MANUFACTURER = "Seeed";
     inline constexpr uint8_t BLE_BATTERY_LEVEL    = 100; ///< Cosmetic, never changes
 
     // ======== STOPWATCH ========
