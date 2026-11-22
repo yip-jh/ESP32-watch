@@ -6,13 +6,17 @@
 
 static time_t lastSecond {61};
 
+// ======== PRIVATE METHODS ========
+
 void ClockScreen::onFocus() {
-    Serial.println("clock screen entered");
+    stream.println("clock screen entered");
 }
 
 void ClockScreen::onUnfocus() {
-    Serial.println("clock screen exited");
+    stream.println("clock screen exited");
 }
+
+// ======== PUBLIC METHODS ========
 
 Screen::Exit ClockScreen::update() {
     Screen::Exit exit = Screen::Exit::NONE;
@@ -37,7 +41,7 @@ Screen::Exit ClockScreen::update() {
         // 10:25:37 am
         snprintf(timeString, 64, formatString, tf.weekdayString, tf.hour12, tf.minutes, tf.seconds, tf.isAm ? "am" : "pm", tf.monthDay, tf.monthString, tf.year);
 
-        display.fill(0xffff);
+        display.fillScreen(0xffff);
         display.drawText(20, 80, timeString, 2, 0x1234);
 
         if (clock.isSyncing())

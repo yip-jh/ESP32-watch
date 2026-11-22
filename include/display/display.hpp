@@ -25,7 +25,7 @@ public:
 
     void setBrightness(uint8_t brightness); ///< Set backlight brightness
 
-    void fill(uint16_t color);
+    void fillScreen(uint16_t color);
 
-    void drawText(int x, int y, const char* text, uint8_t size, uint16_t color, bool fill = false, uint16_t bgColor = 0);
+    void drawText(int x, int y, const char* text, uint8_t size, uint16_t color);
 };

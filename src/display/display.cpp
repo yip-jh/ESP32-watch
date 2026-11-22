@@ -25,6 +25,9 @@ void Display::init() {
         gfx = canvas;
     else
         gfx = &st7789;
+
+    // GFX settings
+    gfx->setTextWrap(false);
 }
 
 void Display::render() {
@@ -38,22 +41,39 @@ void Display::setBrightness(uint8_t brightness) {
     analogWrite(config::TFT_BLK, brightness);
 };
 
-void Display::fill(uint16_t color) {
+void Display::fillScreen(uint16_t color) {
     if (!gfx)
         return;
     gfx->fillScreen(color);
 }
 
-void Display::drawText(int x, int y, const char* text, uint8_t size, uint16_t color, bool fill, uint16_t bgColor) {
-    if (!gfx)
+void Display::drawText(int x, int y, const char* text, uint8_t size, uint16_t color) {
+    if (!gfx || !text)
         return;
-
-    if (fill)
-        gfx->setTextColor(color, bgColor);
-    else
-        gfx->setTextColor(color);
-
+    gfx->setTextColor(color);
     gfx->setTextSize(size);
     gfx->setCursor(x, y);
-    gfx->print(text);
+
+    size_t start {0};
+    size_t end {0};
+    while (true) {
+        char c = text[end];
+        if (c == '\n' || c == '\0') {
+            // Write if there is content
+            if (end > start) {
+                // Adjust cursor x; Adafruit GFX library sets it to 0 after newline
+                gfx->setCursor(x, gfx->getCursorY());
+                gfx->write(reinterpret_cast<const uint8_t*>(text + start), end - start);
+            }
+
+            // If null terminator, finish
+            if (c == '\0')
+                break;
+
+            // Else start next line
+            gfx->write('\n');
+            start = end + 1;
+        }
+        ++end;
+    }
 }

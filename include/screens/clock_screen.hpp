@@ -13,7 +13,7 @@ private:
     void onUnfocus() override;
 
 public:
-    ClockScreen(ButtonManager& bm, Display& d, Clock& c) : Screen {bm, d}, clock {c} {}
+    ClockScreen(Stream& s, ButtonManager& bm, Display& d, Clock& c) : Screen {s, bm, d}, clock {c} {}
 
     Screen::Exit update() override;
 };

@@ -9,6 +9,7 @@
 #include "display/display.hpp"
 #include "screens/screen_manager.hpp"
 #include "screens/clock_screen.hpp"
+#include "screens/test_screen.hpp"
 
 #include <Arduino.h>
 
@@ -33,7 +34,8 @@ MediaController mediaController {Serial};
 
 // Display and screens
 Display display;
-ClockScreen clockScreen {buttonManager, display, myClock};
+TestScreen testScreen {Serial, buttonManager, display};
+ClockScreen clockScreen {Serial, buttonManager, display, myClock};
 
 // ======== SETUP ========
 
@@ -68,6 +70,7 @@ void setup() {
             Serial.printf("[SETUP] \"%s\" not registered\n", name);
     };
 
+    registerScreen("testScreen", testScreen);
     registerScreen("clockScreen", clockScreen);
 
     // Print the first shell prompt
