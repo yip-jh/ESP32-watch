@@ -14,7 +14,7 @@ class Clock;
 /// Access time, manages sync state and executes timeserver synchronization.
 /// Usage:
 /// 1. Call `init()` to set the timeserver from config.
-/// 2. Call `sync()` to trigger time sync. The Clock program will request a WiFi
+/// 2. Call `requestSync()` to trigger time sync. The Clock program will request a WiFi
 /// connection to do this.
 class Clock : public Program {
 public:
@@ -48,8 +48,9 @@ public:
     void handle(size_t argc, const ArgArray& argv) override;
     void update();
     Clock::State getState() const;
-    void sync();
-    void setTime(TimeFields ti); ///< Set time. No verification, fields are interpreted as is
+    void requestSync();          /// Request WiFi connection to connect to the timeserver and sync time
+    void cancelSync();           /// Drop WiFi connection request and abandon time sync
+    void setTime(TimeFields tf); ///< Set time (no verification of tf). Cancels a sync in progress
     bool isSyncing() const;
     TimeFields getTimeFields() const;
 };

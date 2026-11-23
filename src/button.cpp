@@ -32,7 +32,9 @@ static void updateButton(Button& b) {
     }
 
     // Update state
-    b.state = (!b.pressed) ? Button::State::NOT_PRESSED : (now - b.pressedTime >= config::BUTTON_HOLD_MS) ? Button::State::HELD : Button::State::PRESSED;
+    b.state = (!b.pressed)                                      ? Button::State::NOT_PRESSED
+              : (now - b.pressedTime >= config::BUTTON_HOLD_MS) ? Button::State::HELD
+                                                                : Button::State::PRESSED;
 
     // Step 3: Update event
     if (!oldPressed && b.pressed)
@@ -41,6 +43,8 @@ static void updateButton(Button& b) {
         b.event = (previousState == Button::State::HELD) ? Button::Event::HOLD_RELEASED : Button::Event::PRESS_RELEASED;
     else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD)
         b.event = Button::Event::HELD;
+    else if (b.state == Button::State::HELD)
+        b.event = Button::Event::HELD_DOWN;
     else
         b.event = Button::Event::NONE;
 

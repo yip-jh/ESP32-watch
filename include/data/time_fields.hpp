@@ -32,17 +32,19 @@ inline const char* toMonthString(int tm_mon) {
     }
 }
 
+enum AdjustmentField { SECONDS, MINUTES, HOURS, MONTHDAY, MONTH, YEAR };
+
 /// Contains converted values (correcting tm quirks) and other info for direct usage.
 /// Constructed from a `tm` struct.
 struct TimeFields {
-    // Main info (for setting)
+    // Main info (used when adjusting time)
     int seconds {0};
     int minutes {0};
     int hour24 {0};
     int monthDay {1};
     int month {1};
     int year {1970};
-    // Extra info
+    // Extra info (derived from the first 6 fields)
     int weekday {0};
     const char* weekdayString {""};
     const char* monthString {""};
@@ -77,5 +79,13 @@ struct TimeFields {
         t.tm_year  = year - 1900;
         t.tm_isdst = -1;
         return t;
+    }
+
+    /// Reassign the fields of a TimeFields from the 6 main fields
+    /// by converting it to a tm struct as is, then back to a TimeFields
+    static void regenerate(TimeFields& tf) {
+        tm t {tf.toTm()};
+        mktime(&t); // Fills in tm_wday and normalizes the temporary tm
+        tf = fromTm(t);
     }
 };

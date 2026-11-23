@@ -18,8 +18,11 @@ public:
         delete canvas;
     }
 
-    void init();   /// Init backlight, SPI, screen and rotation, and try framebuffer allocation. Must call before API methods
-    void render(); /// Render the framebuffer. If framebuffer allocation fails, graphics are drawn directly and this does nothing
+    /// Init backlight, SPI, screen and rotation, try framebuffer allocation. Must call before API methods
+    void init();
+
+    /// Render the framebuffer. If framebuffer allocation fails, graphics are drawn directly and this does nothing
+    void render();
 
     // ======== API ========
 

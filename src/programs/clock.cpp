@@ -22,7 +22,15 @@ static constexpr const char* stateToString(Clock::State state) {
 static void printTimeFields(Stream& stream, const TimeFields& tf) {
     const char* formatString = "%s, %i:%02i:%02i %s, %02i %s %04i\n";
     // e.g. Monday, 24 Jan 1990, 10:25:37 am
-    stream.printf(formatString, tf.weekdayString, tf.hour12, tf.minutes, tf.seconds, tf.isAm ? "am" : "pm", tf.monthDay, tf.monthString, tf.year);
+    stream.printf(formatString,
+                  tf.weekdayString,
+                  tf.hour12,
+                  tf.minutes,
+                  tf.seconds,
+                  tf.isAm ? "am" : "pm",
+                  tf.monthDay,
+                  tf.monthString,
+                  tf.year);
 }
 
 static tm getTm() {
@@ -83,7 +91,7 @@ void Clock::handle(size_t argc, const ArgArray& argv) {
     }
 
     if (flag == "sync") {
-        sync();
+        requestSync();
         return;
     }
 
@@ -118,7 +126,7 @@ Clock::State Clock::getState() const {
     return state;
 }
 
-void Clock::sync() {
+void Clock::requestSync() {
     if (syncing == false) {
         connection.request(this);
         syncStartTime = millis();
@@ -126,7 +134,18 @@ void Clock::sync() {
     }
 }
 
+void Clock::cancelSync() {
+    if (!syncing)
+        return;
+    syncing       = false;
+    syncStartTime = 0;
+    connection.finish(this);
+    stream.println("[CLOCK] Sync cancelled");
+}
+
 void Clock::setTime(TimeFields tf) {
+    cancelSync();
+
     tm t {tf.toTm()};
     struct timeval tv {};
     tv.tv_sec  = mktime(&t);

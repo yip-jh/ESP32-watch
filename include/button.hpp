@@ -16,7 +16,8 @@ struct Button {
     enum class Event {
         NONE,
         PRESSED,
-        HELD,
+        HELD,      /// Fire once after pressing down for hold interval
+        HELD_DOWN, /// Fire constantly while still held down after hold interval
         PRESS_RELEASED,
         HOLD_RELEASED,
     };

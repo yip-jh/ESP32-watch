@@ -50,7 +50,7 @@ void setup() {
     myClock.init();
 
     // Sync clock on start
-    myClock.sync();
+    myClock.requestSync();
 
     // Register programs
     auto registerProgram = [&](const char* name, Program& program) {
@@ -70,8 +70,8 @@ void setup() {
             Serial.printf("[SETUP] \"%s\" not registered\n", name);
     };
 
-    registerScreen("testScreen", testScreen);
     registerScreen("clockScreen", clockScreen);
+    registerScreen("testScreen", testScreen);
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
@@ -93,13 +93,6 @@ void loop() {
         lastUpdate = now;
         wifi.update();
         myClock.update();
-    }
-
-    // Print button debug output
-    for (size_t i = 0; i < config::BUTTON_COUNT; ++i) {
-        Button::Event event = buttonManager.getEvent(static_cast<config::ButtonName>(i));
-        if (event != Button::Event::NONE)
-            Serial.printf("Button %i event: %d\n", i, static_cast<int>(event));
     }
 
     // Handle shell input
