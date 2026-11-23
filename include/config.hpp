@@ -77,6 +77,9 @@ namespace config {
     // ======== STOPWATCH ========
     inline constexpr size_t STOPWATCH_MAX_LAPS = 5;
 
-    // ======== OTHER ========
+    // ======== LOOP ========
     inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
+
+    // ======== DISPLAY ========
+    inline constexpr bool DEFAULT_USE_24HR = false;
 }

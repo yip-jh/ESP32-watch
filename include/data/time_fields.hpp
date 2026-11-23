@@ -32,8 +32,6 @@ inline const char* toMonthString(int tm_mon) {
     }
 }
 
-enum AdjustmentField { SECONDS, MINUTES, HOURS, MONTHDAY, MONTH, YEAR };
-
 /// Contains converted values (correcting tm quirks) and other info for direct usage.
 /// Constructed from a `tm` struct.
 struct TimeFields {

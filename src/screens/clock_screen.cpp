@@ -32,11 +32,13 @@ void ClockScreen::draw() {
     const int weekdayLen {static_cast<int>(strlen(tf.weekdayString))};
     display.drawText((config::TFT_WIDTH - weekdayLen * 12) / 2, 30, tf.weekdayString, 2, palette::black);
 
-    snprintf(buf, sizeof(buf), "%02d", tf.hour24);
+    snprintf(buf, sizeof(buf), "%02d", use_24hr ? tf.hour24 : tf.hour12);
     display.drawText(45, 85, buf, 4, colorFor(HOURS));
     display.drawText(93, 85, ":", 4, palette::black);
     snprintf(buf, sizeof(buf), "%02d", tf.minutes);
     display.drawText(117, 85, buf, 4, colorFor(MINUTES));
+    if (!use_24hr)
+        display.drawText(171, 85, tf.isAm ? "AM" : "PM", 2, colorFor(USE_24HR));
     snprintf(buf, sizeof(buf), "%02d", tf.seconds);
     display.drawText(171, 101, buf, 2, colorFor(SECONDS));
 
@@ -111,26 +113,30 @@ Screen::Exit ClockScreen::update() {
             const bool increasing = rightPressed;
             const AdjustmentField field {static_cast<AdjustmentField>(adjustingField)};
 
-            int& ref = (field == SECONDS)    ? tf.seconds
-                       : (field == MINUTES)  ? tf.minutes
-                       : (field == HOURS)    ? tf.hour24
-                       : (field == MONTHDAY) ? tf.monthDay
-                       : (field == MONTH)    ? tf.month
-                                             : tf.year;
+            if (field == USE_24HR) {
+                use_24hr = !use_24hr;
+            } else {
+                int& ref = (field == SECONDS)    ? tf.seconds
+                           : (field == MINUTES)  ? tf.minutes
+                           : (field == HOURS)    ? tf.hour24
+                           : (field == MONTHDAY) ? tf.monthDay
+                           : (field == MONTH)    ? tf.month
+                                                 : tf.year;
 
-            if (increasing)
-                ++ref;
-            else
-                --ref;
+                if (increasing)
+                    ++ref;
+                else
+                    --ref;
 
-            // For hours/minutes/seconds, wrap
-            if (field == SECONDS || field == MINUTES)
-                ref = (ref < 0) ? 59 : (ref > 59) ? 0 : ref;
-            else if (field == HOURS)
-                ref = (ref < 0) ? 23 : (ref > 23) ? 0 : ref;
+                // For hours/minutes/seconds, wrap
+                if (field == SECONDS || field == MINUTES)
+                    ref = (ref < 0) ? 59 : (ref > 59) ? 0 : ref;
+                else if (field == HOURS)
+                    ref = (ref < 0) ? 23 : (ref > 23) ? 0 : ref;
 
-            // For monthday/month/year, rollover
-            TimeFields::regenerate(tf);
+                // For monthday/month/year, rollover
+                TimeFields::regenerate(tf);
+            }
         }
 
         // Center button held: save changes exit adjusting mode
