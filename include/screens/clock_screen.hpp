@@ -7,17 +7,25 @@
 #include "display/display.hpp"
 #include "programs/clock.hpp"
 
+/// Main time display and adjustment screen.
+/// Controls:
+/// - When focused and not adjusting: left and right change screen.
+/// - Hold the middle button to enter adjustment mode.
+/// - In adjustment mode:
+///     - press middle button to cycle through fields.
+///     - press left/right buttons to decrease/increase the selected field.
+///     - hold middle button to save changes and exit.
+///     - hold left and right buttons together to discard changes and exit.
 class ClockScreen : public Screen {
 private:
-    enum AdjustmentField { HOURS, MINUTES, SECONDS, USE_24HR, MONTHDAY, MONTH, YEAR };
+    enum AdjustmentField { HOURS, MINUTES, SECONDS, MONTHDAY, MONTH, YEAR, USE_24HR };
 
     Clock& clock;
     bool adjusting {false};
-    TimeFields tf; ///< Last fetched time, stored for use during adjustment
+    TimeFields tf {};      ///< Last fetched time, stored for use during adjustment
+    int savedMonthDay {1}; ///< Saved monthDay value for restoring after capping when adjusting time
 
-    static constexpr uint8_t fieldCount {6};
-
-    uint8_t adjustingField {}; ///< Field being adjusted
+    AdjustmentField adjustmentField {}; ///< Index of the field being adjusted. Set on entry
     bool use_24hr {config::DEFAULT_USE_24HR};
 
     void onFocus() override;

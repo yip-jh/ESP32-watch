@@ -18,13 +18,24 @@ void ClockScreen::onUnfocus() {
     stream.println("clock screen exited");
 }
 
+// ======== HELPERS =========
+
+static int daysInMonth(int month, int year) {
+    static constexpr int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month == 2) {
+        const bool isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+        return isLeapYear ? 29 : 28;
+    }
+    return days[month - 1];
+}
+
 // ======== PRIVATE DISPLAY METHODS ========
 
 void ClockScreen::draw() {
     display.fillScreen(palette::white);
 
     auto colorFor = [&](AdjustmentField field) -> uint16_t {
-        return (adjusting && adjustingField == field) ? palette::red : palette::black;
+        return (adjusting && adjustmentField == field) ? palette::red : palette::black;
     };
 
     char buf[8];
@@ -38,7 +49,7 @@ void ClockScreen::draw() {
     snprintf(buf, sizeof(buf), "%02d", tf.minutes);
     display.drawText(117, 85, buf, 4, colorFor(MINUTES));
     if (!use_24hr)
-        display.drawText(171, 85, tf.isAm ? "AM" : "PM", 2, colorFor(USE_24HR));
+        display.drawText(171, 85, tf.isAm ? "AM" : "PM", 2, palette::black);
     snprintf(buf, sizeof(buf), "%02d", tf.seconds);
     display.drawText(171, 101, buf, 2, colorFor(SECONDS));
 
@@ -50,6 +61,9 @@ void ClockScreen::draw() {
     snprintf(buf, sizeof(buf), "%04d", tf.year);
     display.drawText(138, 145, buf, 2, colorFor(YEAR));
 
+    if (adjusting)
+        display.drawText(102, 175, use_24hr ? "24H" : "12H", 2, colorFor(USE_24HR));
+
     if (clock.isSyncing())
         display.drawText(193, 220, "syncing", 1, palette::red);
     if (adjusting)
@@ -59,16 +73,10 @@ void ClockScreen::draw() {
 
 // ======== PUBLIC METHODS ========
 
-/// Controls:
-/// When focused and not adjusting: left and right change screen.
-/// Hold the middle button to enter adjustment mode.
-/// In adjustment mode:
-/// - press middle button to cycle through fields.
-/// - press left/right buttons to decrease/increase the selected field.
-/// - hold middle button to save changes and exit.
-/// - hold left and right buttons together to discard changes and exit.
 Screen::Exit ClockScreen::update() {
     auto exit = Screen::Exit::NONE;
+    if (!focused)
+        return exit;
 
     // Get button events used
     const bool centerPressed = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::PRESSED;
@@ -78,9 +86,6 @@ Screen::Exit ClockScreen::update() {
     const bool leftHeldDown  = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::HELD_DOWN;
     const bool rightHeldDown = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::HELD_DOWN;
 
-    if (!focused)
-        return Screen::Exit::NONE;
-
     // Normal mode
     if (!adjusting) {
         tf = clock.getTimeFields(); // update time
@@ -88,8 +93,9 @@ Screen::Exit ClockScreen::update() {
         // Center button held: enter adjusting mode
         if (centerHeld) {
             stream.println("entered adjustment mode");
-            adjustingField = HOURS;
-            stream.printf("adjusting field %i\n", adjustingField);
+            adjustmentField = HOURS;
+            savedMonthDay   = tf.monthDay;
+            stream.printf("adjusting field %i\n", adjustmentField);
             adjusting = true;
         }
 
@@ -104,39 +110,62 @@ Screen::Exit ClockScreen::update() {
     else {
         // Center button pressed: change adjusting field
         if (centerPressed) {
-            adjustingField = (adjustingField + 1) % fieldCount;
-            stream.printf("adjusting field %i\n", adjustingField);
+            adjustmentField = (adjustmentField == HOURS)      ? MINUTES
+                              : (adjustmentField == MINUTES)  ? SECONDS
+                              : (adjustmentField == SECONDS)  ? MONTHDAY
+                              : (adjustmentField == MONTHDAY) ? MONTH
+                              : (adjustmentField == MONTH)    ? YEAR
+                              : (adjustmentField == YEAR)     ? USE_24HR
+                                                              : HOURS;
+
+            stream.printf("adjusting field %i\n", adjustmentField);
         }
 
         // Left/right button: adjust field
         if (leftPressed || rightPressed) {
             const bool increasing = rightPressed;
-            const AdjustmentField field {static_cast<AdjustmentField>(adjustingField)};
 
-            if (field == USE_24HR) {
+            if (adjustmentField == USE_24HR)
                 use_24hr = !use_24hr;
-            } else {
-                int& ref = (field == SECONDS)    ? tf.seconds
-                           : (field == MINUTES)  ? tf.minutes
-                           : (field == HOURS)    ? tf.hour24
-                           : (field == MONTHDAY) ? tf.monthDay
-                           : (field == MONTH)    ? tf.month
-                                                 : tf.year;
+            else {
+                int& value = (adjustmentField == SECONDS)    ? tf.seconds
+                             : (adjustmentField == MINUTES)  ? tf.minutes
+                             : (adjustmentField == HOURS)    ? tf.hour24
+                             : (adjustmentField == MONTHDAY) ? tf.monthDay
+                             : (adjustmentField == MONTH)    ? tf.month
+                                                             : tf.year;
 
                 if (increasing)
-                    ++ref;
+                    ++value;
                 else
-                    --ref;
+                    --value;
 
-                // For hours/minutes/seconds, wrap
-                if (field == SECONDS || field == MINUTES)
-                    ref = (ref < 0) ? 59 : (ref > 59) ? 0 : ref;
-                else if (field == HOURS)
-                    ref = (ref < 0) ? 23 : (ref > 23) ? 0 : ref;
+                // Hours/minutes/seconds: wrap
+                if (adjustmentField == SECONDS || adjustmentField == MINUTES)
+                    value = (value < 0) ? 59 : (value > 59) ? 0 : value;
+                else if (adjustmentField == HOURS)
+                    value = (value < 0) ? 23 : (value > 23) ? 0 : value;
+                else if (adjustmentField == MONTHDAY) {
+                    // monthDay: wrap with awareness of current month
+                    int max       = daysInMonth(tf.month, tf.year);
+                    value         = (value < 1) ? max : (value > max) ? 1 : value;
+                    savedMonthDay = value;
+                } else {
+                    // month/year: first wrap raw month/year value
+                    if (adjustmentField == MONTH)
+                        value = (value < 1) ? 12 : (value > 12) ? 1 : value;
+                    else if (adjustmentField == YEAR)
+                        value = (value < 1970) ? config::MAX_YEAR : (value > config::MAX_YEAR) ? 1970 : value;
 
-                // For monthday/month/year, rollover
-                TimeFields::regenerate(tf);
+                    // then handle invalidation of monthDay
+                    tf.monthDay = savedMonthDay; // restore saved uncapped monthDay first
+                    int max     = daysInMonth(tf.month, tf.year);
+                    if (tf.monthDay > max)
+                        tf.monthDay = max; // then cap again
+                }
             }
+
+            TimeFields::regenerate(tf);
         }
 
         // Center button held: save changes exit adjusting mode
@@ -155,7 +184,6 @@ Screen::Exit ClockScreen::update() {
         }
     }
 
-    // Draw items
     draw();
 
     return exit;

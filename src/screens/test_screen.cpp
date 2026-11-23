@@ -26,7 +26,7 @@ Screen::Exit TestScreen::update() {
         if (buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED)
             exit = Screen::Exit::LEFT;
         else if (buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED)
-            exit = Screen::Exit::LEFT;
+            exit = Screen::Exit::RIGHT;
     }
     return exit;
 }
