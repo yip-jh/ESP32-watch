@@ -75,7 +75,7 @@ namespace config {
     inline constexpr uint8_t BLE_BATTERY_LEVEL    = 100; ///< Cosmetic, never changes
 
     // ======== STOPWATCH ========
-    inline constexpr size_t STOPWATCH_MAX_LAPS = 5;
+    inline constexpr size_t STOPWATCH_MAX_LAPS = 100;
 
     // ======== LOOP ========
     inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
