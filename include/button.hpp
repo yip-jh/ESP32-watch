@@ -8,18 +8,18 @@ struct Button {
     using Name = config::ButtonName;
 
     enum class State {
-        NOT_PRESSED,
-        PRESSED,
-        HELD,
+        NOT_PRESSING, ///< Inactive
+        PRESSING,     /// Active for shorter than threshold
+        HOLDING,      /// Active for longer than threshold
     };
 
+    /// One-time events
     enum class Event {
         NONE,
-        PRESSED,
-        HELD,      /// Fire once after pressing down for hold interval
-        HELD_DOWN, /// Fire constantly while still held down after hold interval
-        PRESS_RELEASED,
-        HOLD_RELEASED,
+        PRESSED,  ///< NOT_PRESSED -> PRESSED
+        CLICKED,  ///< PRESSED -> NOT_PRESSED
+        HELD,     ///< PRESSED -> HELD
+        RELEASED, ///< HELD -> NOT_PRESSED
     };
 
     config::ButtonName name {};
@@ -51,5 +51,6 @@ private:
 public:
     void init();
     void update();
+    Button::State getState(config::ButtonName name) const;
     Button::Event getEvent(config::ButtonName name) const;
 };

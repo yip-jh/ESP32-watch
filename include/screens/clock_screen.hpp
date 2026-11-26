@@ -9,11 +9,11 @@
 
 /// Main time display and adjustment screen.
 /// Controls:
-/// - When focused and not adjusting: left and right change screen.
+/// - When focused and not adjusting: click left/right to change screen.
 /// - Hold the middle button to enter adjustment mode.
 /// - In adjustment mode:
-///     - press middle button to cycle through fields.
-///     - press left/right buttons to decrease/increase the selected field.
+///     - click middle button to cycle through fields.
+///     - click left/right buttons to decrease/increase the selected field.
 ///     - hold middle button to save changes and exit.
 ///     - hold left and right buttons together to discard changes and exit.
 class ClockScreen : public Screen {

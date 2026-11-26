@@ -78,13 +78,13 @@ Screen::Exit ClockScreen::update() {
     if (!focused)
         return exit;
 
-    // Get button events used
-    const bool centerPressed = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::PRESSED;
+    // Get button events and states used
+    const bool centerClicked = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::CLICKED;
     const bool centerHeld    = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::HELD;
-    const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
-    const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
-    const bool leftHeldDown  = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::HELD_DOWN;
-    const bool rightHeldDown = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::HELD_DOWN;
+    const bool leftClicked   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::CLICKED;
+    const bool rightClicked  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::CLICKED;
+    const bool leftHeld      = buttonManager.getState(Button::Name::LEFT) == Button::State::HOLDING;
+    const bool rightHeld     = buttonManager.getState(Button::Name::RIGHT) == Button::State::HOLDING;
 
     // Normal mode
     if (!adjusting) {
@@ -100,16 +100,16 @@ Screen::Exit ClockScreen::update() {
         }
 
         // Left/right: exit
-        if (leftPressed)
+        if (leftClicked)
             exit = Screen::Exit::LEFT;
-        else if (rightPressed)
+        else if (rightClicked)
             exit = Screen::Exit::RIGHT;
     }
 
     // Adjustment mode
     else {
-        // Center button pressed: change adjusting field
-        if (centerPressed) {
+        // Center button clicked: change adjusting field
+        if (centerClicked) {
             adjustmentField = (adjustmentField == HOURS)      ? MINUTES
                               : (adjustmentField == MINUTES)  ? SECONDS
                               : (adjustmentField == SECONDS)  ? MONTHDAY
@@ -122,8 +122,8 @@ Screen::Exit ClockScreen::update() {
         }
 
         // Left/right button: adjust field
-        if (leftPressed || rightPressed) {
-            const bool increasing = rightPressed;
+        if (leftClicked || rightClicked) {
+            const bool increasing = rightClicked;
 
             if (adjustmentField == USE_24HR)
                 use_24hr = !use_24hr;
@@ -177,7 +177,7 @@ Screen::Exit ClockScreen::update() {
         }
 
         // Left+right held: discard changes and exit adjustment mode
-        else if (leftHeldDown && rightHeldDown) {
+        else if (leftHeld && rightHeld) {
             stream.println("discarded changes");
             stream.println("exited adjustment mode");
             adjusting = false;

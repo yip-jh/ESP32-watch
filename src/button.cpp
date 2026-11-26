@@ -15,10 +15,10 @@ static void IRAM_ATTR onChange(void* params) {
 
 static void updateButton(Button& b) {
     const unsigned long now {millis()};
-    const bool oldRawValue            = b.oldRawValue;
-    const bool newRawValue            = b.newRawValue;
-    const bool oldPressed             = b.pressed;
-    const Button::State previousState = b.state;
+    const bool oldRawValue       = b.oldRawValue;
+    const bool newRawValue       = b.newRawValue;
+    const bool oldPressed        = b.pressed;
+    const Button::State oldState = b.state;
 
     // Update raw value
     if (oldRawValue != b.newRawValue)
@@ -32,23 +32,22 @@ static void updateButton(Button& b) {
     }
 
     // Update state
-    b.state = (!b.pressed)                                      ? Button::State::NOT_PRESSED
-              : (now - b.pressedTime >= config::BUTTON_HOLD_MS) ? Button::State::HELD
-                                                                : Button::State::PRESSED;
+    b.state = (!b.pressed)                                     ? Button::State::NOT_PRESSING
+              : (now - b.pressedTime < config::BUTTON_HOLD_MS) ? Button::State::PRESSING
+                                                               : Button::State::HOLDING;
 
-    // Step 3: Update event
-    if (!oldPressed && b.pressed)
+    // One-time events on state transitions
+    if (oldState == Button::State::NOT_PRESSING && b.state == Button::State::PRESSING)
         b.event = Button::Event::PRESSED;
-    else if (oldPressed && !b.pressed)
-        b.event = (previousState == Button::State::HELD) ? Button::Event::HOLD_RELEASED : Button::Event::PRESS_RELEASED;
-    else if (previousState == Button::State::PRESSED && b.state == Button::State::HELD)
+    else if (oldState == Button::State::PRESSING && b.state == Button::State::NOT_PRESSING)
+        b.event = Button::Event::CLICKED;
+    else if (oldState == Button::State::PRESSING && b.state == Button::State::HOLDING)
         b.event = Button::Event::HELD;
-    else if (b.state == Button::State::HELD)
-        b.event = Button::Event::HELD_DOWN;
+    else if (oldState == Button::State::HOLDING && b.state == Button::State::NOT_PRESSING)
+        b.event = Button::Event::RELEASED;
     else
         b.event = Button::Event::NONE;
 
-    // Step 4: Update last raw value
     b.oldRawValue = b.newRawValue;
 }
 
@@ -69,6 +68,14 @@ void ButtonManager::init() {
 
 void ButtonManager::update() {
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) updateButton(buttons[i]);
+}
+
+Button::State ButtonManager::getState(config::ButtonName name) const {
+    const size_t index = static_cast<size_t>(name);
+    if (index < config::BUTTON_COUNT)
+        return buttons[index].state;
+    else
+        return Button::State::NOT_PRESSING;
 }
 
 Button::Event ButtonManager::getEvent(config::ButtonName name) const {
