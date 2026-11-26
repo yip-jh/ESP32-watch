@@ -19,8 +19,8 @@ private:
 
     bool entered {false};
 
-    size_t lapsOnScreen {10}; ///< How many laps fit on the screen
-    size_t excluded {0};      ///< How many entries off the top to display
+    size_t lapSlots {10}; ///< How many laps can fit on the screen
+    size_t excluded {0};  ///< How many entries off the top to display
 
     void onFocus() override;
     void onUnfocus() override;

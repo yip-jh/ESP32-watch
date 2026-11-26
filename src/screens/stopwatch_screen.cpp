@@ -42,8 +42,17 @@ void StopwatchScreen::draw() {
     const auto& laps = stopwatch.getLaps();
 
     const size_t lapCount = stopwatch.getLapCount();
-    size_t start          = (lapCount <= lapsOnScreen) ? 0 : lapCount - lapsOnScreen - excluded;
-    size_t end            = lapCount - excluded; ///< Exclusive
+
+    // Laps on screen:
+    // if all laps can fit on screen, use lapCount
+    // else if lapCount is odd and nothing is excluded, print one less so it appears on the left
+    // else print all slots
+    size_t lapsOnScreen = (lapCount <= lapSlots)                 ? lapCount
+                          : (lapCount % 2 == 1 && excluded == 0) ? lapSlots - 1
+                                                                 : lapSlots;
+
+    size_t start = (lapCount <= lapsOnScreen) ? 0 : lapCount - lapsOnScreen - excluded;
+    size_t end   = lapCount - excluded; ///< Exclusive
 
     for (size_t i = start, screenIndex = 0; i < end; ++i, ++screenIndex) {
         const Duration lapDuration {laps[i].duration};
@@ -120,9 +129,15 @@ Screen::Exit StopwatchScreen::update() {
                     stopwatch.lap();
                 else {
                     size_t lapCount = stopwatch.getLapCount();
-                    if (lapCount > lapsOnScreen)
-                        ++excluded;
-                    if (lapsOnScreen + excluded > lapCount)
+                    // First exclusion only: exclude 1 if odd
+                    if (excluded == 0 && lapCount % 2 == 1)
+                        excluded += 1;
+                    else
+                        excluded += 2;
+
+                    // Wrap: if lapCount - excluded < lapSlots, excluded = 0
+                    // Rearrange to avoid unsigned underflow on lapCount
+                    if (lapCount < excluded + lapSlots)
                         excluded = 0;
                 }
             }
