@@ -10,6 +10,7 @@
 #include "screens/screen_manager.hpp"
 #include "screens/clock_screen.hpp"
 #include "screens/stopwatch_screen.hpp"
+#include "screens/timer_screen.hpp"
 #include "screens/test_screen.hpp"
 
 #include <Arduino.h>
@@ -38,6 +39,7 @@ Display display;
 TestScreen testScreen {Serial, buttonManager, display};
 ClockScreen clockScreen {Serial, buttonManager, display, myClock};
 StopwatchScreen stopwatchScreen {Serial, buttonManager, display, stopwatch};
+TimerScreen timerScreen {Serial, buttonManager, display, timer};
 
 // ======== SETUP ========
 
@@ -74,6 +76,7 @@ void setup() {
 
     registerScreen("clockScreen", clockScreen);
     registerScreen("stopwatchScreen", stopwatchScreen);
+    registerScreen("timerScreen", timerScreen);
     registerScreen("testScreen", testScreen);
 
     // Print the first shell prompt
