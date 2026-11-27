@@ -16,7 +16,9 @@ private:
     bool connected {false};
 
 public:
-    explicit MediaController(Stream& s) : Program {s}, keyboard {config::BLE_DEVICE_NAME, config::BLE_MANUFACTURER, config::BLE_BATTERY_LEVEL} {}
+    explicit MediaController(Stream& s) :
+        Program {s},
+        keyboard {config::BLE_DEVICE_NAME, config::BLE_MANUFACTURER, config::BLE_BATTERY_LEVEL} {}
 
     constexpr const char* getUsage() const override {
         return "media [begin|end|play|prev|next|forward|rewind|louder|softer|help]";
@@ -41,13 +43,13 @@ public:
     void update(); ///< Update BLE connection state
     void handle(size_t argc, const ArgArray& argv) override;
 
-    void play_pause(); ///< Send play/pause command if connected
-    void prev();       ///< Send previous track command if connected
-    void next();       ///< Send next track command if connected
-    void forward();    ///< Send fast forward command if connected
-    void rewind();     ///< Send rewind command if connected
-    void louder();     ///< Send volume up command if connected
-    void softer();     ///< Send volume down command if connected
+    void press();   ///< Send play/pause command if connected
+    void prev();    ///< Send previous track command if connected
+    void next();    ///< Send next track command if connected
+    void forward(); ///< Send fast forward command if connected
+    void rewind();  ///< Send rewind command if connected
+    void louder();  ///< Send volume up command if connected
+    void softer();  ///< Send volume down command if connected
 
     bool isConnected() const;
 };

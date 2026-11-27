@@ -54,7 +54,7 @@ void MediaController::handle(size_t argc, const ArgArray& argv) {
     };
 
     if (flag == "play")
-        tryMediaFn(&MediaController::play_pause);
+        tryMediaFn(&MediaController::press);
     else if (flag == "prev")
         tryMediaFn(&MediaController::prev);
     else if (flag == "next")
@@ -71,7 +71,7 @@ void MediaController::handle(size_t argc, const ArgArray& argv) {
         stream.printf("unknown flag: %s\n", flag.data());
 }
 
-void MediaController::play_pause() {
+void MediaController::press() {
     if (connected)
         keyboard.tap(MEDIA_PLAY_PAUSE);
 }
