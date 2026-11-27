@@ -81,8 +81,8 @@ Screen::Exit ClockScreen::update() {
     // Get button events and states used
     const bool centerClicked = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::CLICKED;
     const bool centerHeld    = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::HELD;
-    const bool leftClicked   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::CLICKED;
-    const bool rightClicked  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::CLICKED;
+    const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
+    const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
     const bool leftHeld      = buttonManager.getState(Button::Name::LEFT) == Button::State::HOLDING;
     const bool rightHeld     = buttonManager.getState(Button::Name::RIGHT) == Button::State::HOLDING;
 
@@ -100,9 +100,9 @@ Screen::Exit ClockScreen::update() {
         }
 
         // Left/right: exit
-        if (leftClicked)
+        if (leftPressed)
             exit = Screen::Exit::LEFT;
-        else if (rightClicked)
+        else if (rightPressed)
             exit = Screen::Exit::RIGHT;
     }
 
@@ -122,8 +122,8 @@ Screen::Exit ClockScreen::update() {
         }
 
         // Left/right button: adjust field
-        if (leftClicked || rightClicked) {
-            const bool increasing = rightClicked;
+        if (leftPressed || rightPressed) {
+            const bool increasing = rightPressed;
 
             if (adjustmentField == USE_24HR)
                 use_24hr = !use_24hr;

@@ -95,22 +95,20 @@ Screen::Exit StopwatchScreen::update() {
         return exit;
 
     // Get button events used
-    const bool leftClicked   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::CLICKED;
     const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
     const bool leftHeld      = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::HELD;
-    const bool rightClicked  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::CLICKED;
     const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
-    const bool centerClicked = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::CLICKED;
+    const bool centerPressed = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::PRESSED;
 
     stopwatch.update();
 
-    // Center press released: start/stop
+    // Not entered: exit with left/right, enter with center
     if (!entered) {
-        if (leftClicked)
+        if (leftPressed)
             exit = Screen::Exit::LEFT;
-        else if (rightClicked)
+        else if (rightPressed)
             exit = Screen::Exit::RIGHT;
-        else if (centerClicked)
+        else if (centerPressed)
             entered = true;
     }
 
@@ -142,7 +140,7 @@ Screen::Exit StopwatchScreen::update() {
                 }
             }
         }
-        if (centerClicked)
+        if (centerPressed)
             entered = false;
 
         if (running)

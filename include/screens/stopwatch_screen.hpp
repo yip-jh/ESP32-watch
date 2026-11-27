@@ -7,12 +7,14 @@
 
 /// Stopwatch screen.
 /// Controls:
-/// - Click left/right: exit
-/// - Hold center: enter stopwatch, then:
+/// - Unentered:
+///     - Press left / press right: exit
+///     - Press center: enter stopwatch
+/// - Entered:
 ///     - Press left: start/stop stopwatch
 ///     - Hold left: reset stopwatch
 ///     - Press right: lap
-///     - Hold center: leave stopwatch
+///     - Press center: leave stopwatch
 class StopwatchScreen : public Screen {
 private:
     Stopwatch& stopwatch;

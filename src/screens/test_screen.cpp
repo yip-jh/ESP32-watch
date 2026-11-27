@@ -23,9 +23,9 @@ Screen::Exit TestScreen::update() {
         display.drawText(120, 120, "hello\nworld", 1, 0xf800);
         display.render();
 
-        if (buttonManager.getEvent(Button::Name::LEFT) == Button::Event::CLICKED)
+        if (buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED)
             exit = Screen::Exit::LEFT;
-        else if (buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::CLICKED)
+        else if (buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED)
             exit = Screen::Exit::RIGHT;
     }
     return exit;
