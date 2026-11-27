@@ -99,27 +99,13 @@ void Clock::handle(size_t argc, const ArgArray& argv) {
 }
 
 void Clock::update() {
-    if (syncing) {
-        // Sync successful
-        if (connection.getState() == WiFiConnection::State::CONNECTED) {
-            if (sntp_get_sync_status() == SNTP_SYNC_STATUS_COMPLETED) {
-                syncing = false;
-                state   = State::SYNCED;
-                stream.println("[CLOCK] Sync successful");
-                connection.finish(this);
-                return;
-            }
-        }
-
-        // Sync timed out
-        const unsigned long now {millis()};
-        if (now - syncStartTime >= config::CLOCK_SYNC_TIMEOUT_MS) {
+    if (syncing && connection.getState() == WiFiConnection::State::CONNECTED)
+        if (sntp_get_sync_status() == SNTP_SYNC_STATUS_COMPLETED) {
             syncing = false;
-            // state remains unchanged
-            stream.println("[CLOCK] Sync timeout");
+            state   = State::SYNCED;
+            stream.println("[CLOCK] Sync successful");
             connection.finish(this);
         }
-    }
 }
 
 Clock::State Clock::getState() const {
@@ -129,16 +115,14 @@ Clock::State Clock::getState() const {
 void Clock::requestSync() {
     if (syncing == false) {
         connection.request(this);
-        syncStartTime = millis();
-        syncing       = true;
+        syncing = true;
     }
 }
 
 void Clock::cancelSync() {
     if (!syncing)
         return;
-    syncing       = false;
-    syncStartTime = 0;
+    syncing = false;
     connection.finish(this);
     stream.println("[CLOCK] Sync cancelled");
 }

@@ -55,9 +55,6 @@ void setup() {
     wifi.init();
     myClock.init();
 
-    // Sync clock on start
-    myClock.requestSync();
-
     // Register programs
     auto registerProgram = [&](const char* name, Program& program) {
         if (!registry.add(name, program))

@@ -65,9 +65,8 @@ namespace config {
     constexpr unsigned long WIFI_RETRY_MS   = 15 * 1000;
 
     // ======== CLOCK ========
-    inline constexpr const char* NTP_SERVER              = "pool.ntp.org";
-    inline constexpr const char* TZ                      = "SGT-8";
-    inline constexpr unsigned long CLOCK_SYNC_TIMEOUT_MS = 60 * 1000;
+    inline constexpr const char* NTP_SERVER = "pool.ntp.org";
+    inline constexpr const char* TZ         = "SGT-8";
 
     // ======== BLE ========
     inline constexpr const char* BLE_DEVICE_NAME  = "My Watch";

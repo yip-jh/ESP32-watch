@@ -9,12 +9,16 @@
 // ======== PRIVATE METHODS ========
 
 void ClockScreen::onFocus() {
-    adjusting = false;
+    adjusting     = false;
+    syncRequested = false;
     stream.println("clock screen entered");
 }
 
 void ClockScreen::onUnfocus() {
-    adjusting = false;
+    if (syncRequested)
+        clock.cancelSync();
+    adjusting     = false;
+    syncRequested = false;
     stream.println("clock screen exited");
 }
 
@@ -61,13 +65,17 @@ void ClockScreen::draw() {
     snprintf(buf, sizeof(buf), "%04d", tf.year);
     display.drawText(138, 145, buf, 2, colorFor(YEAR));
 
-    if (adjusting)
+    if (adjusting) {
         display.drawText(102, 175, use_24hr ? "24H" : "12H", 2, colorFor(USE_24HR));
+        display.drawText(5, 220, "decrease", 1, palette::black);
+        display.drawText(80, 220, "change field\napply", 1, palette::black);
+        display.drawText(180, 220, "increase", 1, palette::black);
+    } else {
+        display.drawText(100, 220, "adjust", 1, palette::black);
+        if (syncRequested && clock.isSyncing())
+            display.drawText(96, 175, "syncing", 1, palette::orange);
+    }
 
-    if (clock.isSyncing())
-        display.drawText(193, 220, "syncing", 1, palette::red);
-    if (adjusting)
-        display.drawText(5, 220, "adjusting", 1, palette::blue);
     display.render();
 }
 
@@ -83,20 +91,35 @@ Screen::Exit ClockScreen::update() {
     const bool centerHeld    = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::HELD;
     const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
     const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
-    const bool leftHeld      = buttonManager.getState(Button::Name::LEFT) == Button::State::HOLDING;
-    const bool rightHeld     = buttonManager.getState(Button::Name::RIGHT) == Button::State::HOLDING;
+
+    const bool leftAndRightHolding = (buttonManager.getState(Button::Name::LEFT) == Button::State::HOLDING) &&
+                                     (buttonManager.getState(Button::Name::RIGHT) == Button::State::HOLDING);
 
     // Normal mode
     if (!adjusting) {
         tf = clock.getTimeFields(); // update time
 
-        // Center button held: enter adjusting mode
+        if (syncRequested && !clock.isSyncing())
+            syncRequested = false;
+
+        // Center button held: cancel sync and enter adjusting mode
         if (centerHeld) {
+            if (syncRequested) {
+                clock.cancelSync();
+                syncRequested = false;
+            }
             stream.println("entered adjustment mode");
             adjustmentField = HOURS;
             savedMonthDay   = tf.monthDay;
             stream.printf("adjusting field %i\n", adjustmentField);
             adjusting = true;
+        }
+
+        // Center button clicked: request time sync
+        else if (centerClicked && !syncRequested) {
+            stream.println("sync requested");
+            clock.requestSync();
+            syncRequested = true;
         }
 
         // Left/right: exit
@@ -172,12 +195,13 @@ Screen::Exit ClockScreen::update() {
         if (centerHeld) {
             stream.println("time set");
             clock.setTime(tf);
+            syncRequested = false;
             stream.println("exited adjustment mode");
             adjusting = false;
         }
 
         // Left+right held: discard changes and exit adjustment mode
-        else if (leftHeld && rightHeld) {
+        else if (leftAndRightHolding) {
             stream.println("discarded changes");
             stream.println("exited adjustment mode");
             adjusting = false;

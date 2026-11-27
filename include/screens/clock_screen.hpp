@@ -7,10 +7,12 @@
 #include "display/display.hpp"
 #include "programs/clock.hpp"
 
-/// Main time display and adjustment screen.
+/// Main time display, adjustment and sync screen.
 /// Controls:
-/// - When focused and not adjusting: press left/right to change screen.
-/// - Hold the middle button to enter adjustment mode.
+/// - When focused and not adjusting:
+///     - press left/right to change screen.
+///     - click middle button to request a time sync.
+///     - hold middle button to enter adjustment mode.
 /// - In adjustment mode:
 ///     - click middle button to cycle through fields.
 ///     - press left/right buttons to decrease/increase the selected field.
@@ -27,6 +29,7 @@ private:
 
     AdjustmentField adjustmentField {}; ///< Index of the field being adjusted. Set on entry
     bool use_24hr {config::DEFAULT_USE_24HR};
+    bool syncRequested {false}; ///< Whether this screen started the sync currently in progress
 
     void onFocus() override;
     void onUnfocus() override;

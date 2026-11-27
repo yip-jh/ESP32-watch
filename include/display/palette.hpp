@@ -9,6 +9,7 @@ namespace palette {
     constexpr inline uint16_t green   = 0x07E0;
     constexpr inline uint16_t blue    = 0x001F;
     constexpr inline uint16_t yellow  = 0xFFE0;
+    constexpr inline uint16_t orange  = 0xFD20;
     constexpr inline uint16_t cyan    = 0x07FF;
     constexpr inline uint16_t magenta = 0xF81F;
 }
