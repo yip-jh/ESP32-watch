@@ -35,5 +35,10 @@ struct WH {
 };
 
 using Offset     = XY;
-using Coords     = XY;
+using Point      = XY;
 using Dimensions = WH;
+
+struct BoundingBox {
+    Point origin {};
+    Dimensions dimensions {};
+};

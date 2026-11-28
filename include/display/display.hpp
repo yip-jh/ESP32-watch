@@ -1,6 +1,7 @@
 #pragma once
 #include "config.hpp"
 #include "display/xywh.hpp"
+#include "display/anchor.hpp"
 
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>
@@ -8,19 +9,6 @@
 #include <cstdint>
 #include <cstddef>
 #include <utility>
-
-/// Defines a reference coordinate's position relative to the bounds of an object to be drawn
-enum class Anchor {
-    TOP_LEFT,
-    TOP,
-    TOP_RIGHT,
-    LEFT,
-    CENTER,
-    RIGHT,
-    BOTTOM_LEFT,
-    BOTTOM,
-    BOTTOM_RIGHT,
-};
 
 /// Multi-line text alignment
 enum class Alignment {
@@ -48,10 +36,6 @@ private:
     /// The offset should be ADDED to the cursor.
     std::pair<Offset, Dimensions> getOffsetAndDimensions(const char* text);
 
-    /// Get the top-left coordinate of an object with the specified dimensions
-    /// with coords as the desired anchor point.
-    Coords getTopLeft(Coords coords, Dimensions dims, Anchor anchor);
-
 public:
     Display() : st7789(&SPI, config::TFT_CS, config::TFT_DC, config::TFT_RES) {}
     ~Display() {
@@ -75,8 +59,7 @@ public:
     /// Print text with (x,y) as a specified anchor point for the text bounding box.
     /// Multiple lines are aligned using the specified alignment.
     void print(const char* text,
-               const Coords coords       = {0, 0},
-               const Anchor anchor       = Anchor::TOP_LEFT,
+               const Anchor anchor       = {{0, 0}, Anchor::Mode::TOP_LEFT},
                const Alignment alignment = Alignment::LEFT,
                const uint8_t size        = 1,
                const uint16_t color      = 0);
@@ -86,8 +69,7 @@ public:
     /// Multiple lines are aligned using the specified alignment.
     void print(const TextChunk* textChunks,
                const size_t chunkCount,
-               const Coords coords       = {0, 0},
-               const Anchor anchor       = Anchor::TOP_LEFT,
+               const Anchor anchor       = {{0, 0}, Anchor::Mode::TOP_LEFT},
                const Alignment alignment = Alignment::LEFT,
                const uint8_t size        = 1);
 };

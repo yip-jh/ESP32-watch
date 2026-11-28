@@ -15,7 +15,7 @@ void TestScreen::draw() {
         {"blue", palette::blue},
     };
 
-    display.print(textChunks, 5, {0, 0}, Anchor::TOP_LEFT, Alignment::CENTER);
+    display.print(textChunks, 5, {{0, 0}, Anchor::Mode::TOP_LEFT}, Alignment::CENTER);
 
     display.render();
 }

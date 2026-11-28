@@ -1,5 +1,6 @@
 #include "display/display.hpp"
 #include "display/xywh.hpp"
+#include "display/anchor.hpp"
 
 #include "config.hpp"
 
@@ -27,40 +28,6 @@ std::pair<Offset, Dimensions> Display::getOffsetAndDimensions(const char* text) 
     x = static_cast<int16_t>(-x);
     y = static_cast<int16_t>(-y);
     return {{x, y}, {w, h}};
-}
-
-Coords Display::getTopLeft(Coords coords, Dimensions dims, Anchor anchor) {
-    auto getXOffset = [&]() {
-        switch (anchor) {
-            case Anchor::TOP_LEFT:
-            case Anchor::LEFT:
-            case Anchor::BOTTOM_LEFT:  return 0;
-            case Anchor::TOP:
-            case Anchor::CENTER:
-            case Anchor::BOTTOM:       return -dims.w / 2;
-            case Anchor::RIGHT:
-            case Anchor::TOP_RIGHT:
-            case Anchor::BOTTOM_RIGHT: return -dims.w;
-        }
-        return 0;
-    };
-
-    auto getYOffset = [&]() {
-        switch (anchor) {
-            case Anchor::TOP_LEFT:
-            case Anchor::TOP:
-            case Anchor::TOP_RIGHT:    return 0;
-            case Anchor::LEFT:
-            case Anchor::CENTER:
-            case Anchor::RIGHT:        return -dims.h / 2;
-            case Anchor::BOTTOM_LEFT:
-            case Anchor::BOTTOM:
-            case Anchor::BOTTOM_RIGHT: return -dims.h;
-        }
-        return 0;
-    };
-
-    return {coords.x + getXOffset(), coords.y + getYOffset()};
 }
 
 // ======== PUBLIC METHODS ========
@@ -105,19 +72,17 @@ void Display::fillScreen(uint16_t color) {
     gfx->fillScreen(color);
 }
 
-void Display::print(const char* text,
-                    const Coords coords,
+void Display::print(const char* text, //
                     const Anchor anchor,
                     const Alignment alignment,
                     const uint8_t size,
                     const uint16_t color) {
     TextChunk textChunk {text, color};
-    print(&textChunk, 1, coords, anchor, alignment, size);
+    print(&textChunk, 1, anchor, alignment, size);
 }
 
 void Display::print(const TextChunk* textChunks,
                     const size_t chunkCount,
-                    const Coords coords,
                     const Anchor anchor,
                     const Alignment alignment,
                     const uint8_t size) {
@@ -148,8 +113,8 @@ void Display::print(const TextChunk* textChunks,
 
     // Get overall offset and dimensions
     const auto [offset, dims] = getOffsetAndDimensions(merged);
-    const Coords topLeft      = getTopLeft(coords, dims, anchor) + offset;
-    gfx->setCursor(topLeft.x, topLeft.y);
+    const Point origin        = Anchor::getOrigin(anchor, dims) + offset;
+    gfx->setCursor(origin.x, origin.y);
 
     // Gets the aligned x position to draw the line relative to maxWidth
     auto getAlignedX = [&](const int x, std::string_view line, const int maxWidth) {
@@ -169,7 +134,7 @@ void Display::print(const TextChunk* textChunks,
     // Align the first line before drawing
     const size_t firstLineEnd        = merged_sv.find('\n');
     const std::string_view firstLine = merged_sv.substr(0, firstLineEnd);
-    gfx->setCursor(getAlignedX(topLeft.x, firstLine, dims.w), gfx->getCursorY());
+    gfx->setCursor(getAlignedX(origin.x, firstLine, dims.w), gfx->getCursorY());
 
     // Print each chunk char by char, handling newlines when encountered
     size_t charsSeen {0}; /// Total chars seen, for looking up the merged string
@@ -199,7 +164,7 @@ void Display::print(const TextChunk* textChunks,
                 const std::string_view line_sv = merged_sv.substr(lineStart, lineLen);
 
                 // Align x for the new line
-                int alignedX = getAlignedX(topLeft.x, line_sv, dims.w);
+                int alignedX = getAlignedX(origin.x, line_sv, dims.w);
                 gfx->setCursor(alignedX, gfx->getCursorY());
             } else
                 // Print char
