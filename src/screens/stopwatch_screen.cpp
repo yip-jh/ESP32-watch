@@ -10,12 +10,9 @@
 void StopwatchScreen::onFocus() {
     entered  = false;
     excluded = 0;
-    stream.println("stopwatch screen entered");
 }
 
-void StopwatchScreen::onUnfocus() {
-    stream.println("stopwatch screen exited");
-}
+void StopwatchScreen::onUnfocus() {}
 
 // ======== PRIVATE DISPLAY METHODS ========
 

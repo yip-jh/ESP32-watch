@@ -12,7 +12,6 @@
 #include "screens/stopwatch_screen.hpp"
 #include "screens/timer_screen.hpp"
 #include "screens/media_screen.hpp"
-#include "screens/test_screen.hpp"
 
 #include <Arduino.h>
 
@@ -37,11 +36,10 @@ MediaController mediaController {Serial};
 
 // Display and screens
 Display display;
-TestScreen testScreen {Serial, buttonManager, display};
-ClockScreen clockScreen {Serial, buttonManager, display, myClock};
-StopwatchScreen stopwatchScreen {Serial, buttonManager, display, stopwatch};
-TimerScreen timerScreen {Serial, buttonManager, display, timer};
-MediaScreen mediaScreen {Serial, buttonManager, display, mediaController};
+ClockScreen clockScreen {buttonManager, display, myClock};
+StopwatchScreen stopwatchScreen {buttonManager, display, stopwatch};
+TimerScreen timerScreen {buttonManager, display, timer};
+MediaScreen mediaScreen {buttonManager, display, mediaController};
 
 // ======== SETUP ========
 
@@ -77,7 +75,6 @@ void setup() {
     registerScreen("stopwatchScreen", stopwatchScreen);
     registerScreen("timerScreen", timerScreen);
     registerScreen("mediaScreen", mediaScreen);
-    registerScreen("testScreen", testScreen);
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);

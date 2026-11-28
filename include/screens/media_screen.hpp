@@ -32,7 +32,7 @@ private:
     void draw();
 
 public:
-    MediaScreen(Stream& s, ButtonManager& bm, Display& d, MediaController& m) : Screen {s, bm, d}, media {m} {}
+    MediaScreen(ButtonManager& bm, Display& d, MediaController& m) : Screen {bm, d}, media {m} {}
 
     Screen::Exit update() override;
 };

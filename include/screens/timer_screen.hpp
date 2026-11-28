@@ -43,7 +43,7 @@ private:
     void draw();
 
 public:
-    TimerScreen(Stream& s, ButtonManager& bm, Display& d, Timer& t) : Screen {s, bm, d}, timer {t} {}
+    TimerScreen(ButtonManager& bm, Display& d, Timer& t) : Screen {bm, d}, timer {t} {}
 
     Screen::Exit update() override;
 };

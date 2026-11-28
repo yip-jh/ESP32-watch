@@ -8,12 +8,10 @@
 
 void TimerScreen::onFocus() {
     state = State::NOT_ENTERED;
-    stream.println("timer screen entered");
 }
 
 void TimerScreen::onUnfocus() {
     state = State::NOT_ENTERED;
-    stream.println("timer screen exited");
 }
 
 // ======== PRIVATE DISPLAY METHODS ========

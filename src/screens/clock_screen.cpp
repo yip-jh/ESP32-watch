@@ -11,7 +11,6 @@
 void ClockScreen::onFocus() {
     adjusting     = false;
     syncRequested = false;
-    stream.println("clock screen entered");
 }
 
 void ClockScreen::onUnfocus() {
@@ -19,7 +18,6 @@ void ClockScreen::onUnfocus() {
         clock.cancelSync();
     adjusting     = false;
     syncRequested = false;
-    stream.println("clock screen exited");
 }
 
 // ======== HELPERS =========
@@ -108,16 +106,13 @@ Screen::Exit ClockScreen::update() {
                 clock.cancelSync();
                 syncRequested = false;
             }
-            stream.println("entered adjustment mode");
             adjustmentField = HOURS;
             savedMonthDay   = tf.monthDay;
-            stream.printf("adjusting field %i\n", adjustmentField);
             adjusting = true;
         }
 
         // Center button clicked: request time sync
         else if (centerClicked && !syncRequested) {
-            stream.println("sync requested");
             clock.requestSync();
             syncRequested = true;
         }
@@ -141,7 +136,6 @@ Screen::Exit ClockScreen::update() {
                               : (adjustmentField == YEAR)     ? USE_24HR
                                                               : HOURS;
 
-            stream.printf("adjusting field %i\n", adjustmentField);
         }
 
         // Left/right button: adjust field
@@ -193,17 +187,13 @@ Screen::Exit ClockScreen::update() {
 
         // Center button held: save changes exit adjusting mode
         if (centerHeld) {
-            stream.println("time set");
             clock.setTime(tf);
             syncRequested = false;
-            stream.println("exited adjustment mode");
             adjusting = false;
         }
 
         // Left+right held: discard changes and exit adjustment mode
         else if (leftAndRightHolding) {
-            stream.println("discarded changes");
-            stream.println("exited adjustment mode");
             adjusting = false;
         }
     }

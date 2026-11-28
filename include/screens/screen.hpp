@@ -2,8 +2,6 @@
 #include "button.hpp"
 #include "display/display.hpp"
 
-#include <Stream.h>
-
 /// Interface for a screen.
 /// On `update()`:
 /// - Retrieves and acts on button events from the ButtonManager.
@@ -21,8 +19,7 @@ public:
 protected:
     const ButtonManager& buttonManager;
     Display& display;
-    Stream& stream;
-    Screen(Stream& s, ButtonManager& bm, Display& d) : buttonManager {bm}, display {d}, stream {s} {}
+    Screen(ButtonManager& bm, Display& d) : buttonManager {bm}, display {d} {}
 
     virtual ~Screen() = default; ///< Default virtual destructor
 

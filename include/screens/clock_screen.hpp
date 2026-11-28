@@ -37,7 +37,7 @@ private:
     void draw();
 
 public:
-    ClockScreen(Stream& s, ButtonManager& bm, Display& d, Clock& c) : Screen {s, bm, d}, clock {c} {}
+    ClockScreen(ButtonManager& bm, Display& d, Clock& c) : Screen {bm, d}, clock {c} {}
 
     Screen::Exit update() override;
 };

@@ -6,12 +6,10 @@
 
 void MediaScreen::onFocus() {
     state = State::UNENTERED;
-    stream.println("media screen entered");
 }
 
 void MediaScreen::onUnfocus() {
     state = State::UNENTERED;
-    stream.println("media screen exited");
 }
 
 // ======== PRIVATE DISPLAY METHODS ========

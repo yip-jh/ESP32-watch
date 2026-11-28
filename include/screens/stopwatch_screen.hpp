@@ -30,7 +30,7 @@ private:
     void draw();
 
 public:
-    StopwatchScreen(Stream& s, ButtonManager& bm, Display& d, Stopwatch& sw) : Screen {s, bm, d}, stopwatch {sw} {}
+    StopwatchScreen(ButtonManager& bm, Display& d, Stopwatch& sw) : Screen {bm, d}, stopwatch {sw} {}
 
     Screen::Exit update() override;
 };
