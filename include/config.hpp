@@ -80,6 +80,7 @@ namespace config {
     inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
 
     // ======== DISPLAY ========
-    inline constexpr int MAX_YEAR          = 2099;
+    inline constexpr uint8_t LINE_MAX_LEN  = 255;
+    inline constexpr uint16_t MAX_YEAR     = 2099;
     inline constexpr bool DEFAULT_USE_24HR = false;
 }
