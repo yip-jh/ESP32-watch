@@ -1,4 +1,5 @@
 #include "display/display.hpp"
+#include "display/xywh.hpp"
 
 #include "config.hpp"
 

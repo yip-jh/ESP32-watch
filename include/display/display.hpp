@@ -1,5 +1,6 @@
 #pragma once
 #include "config.hpp"
+#include "display/xywh.hpp"
 
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>
@@ -7,44 +8,6 @@
 #include <cstdint>
 #include <cstddef>
 #include <utility>
-
-struct XY {
-    int x;
-    int y;
-
-    XY operator+(const XY& other) {
-        return {x + other.x, y + other.y};
-    }
-
-    XY operator-(const XY& other) {
-        return {x - other.x, y - other.y};
-    }
-
-    XY& operator+=(const XY& other) {
-        x += other.x;
-        y += other.y;
-        return *this;
-    }
-
-    XY& operator-=(const XY& other) {
-        x -= other.x;
-        y -= other.y;
-        return *this;
-    }
-
-    bool operator==(const XY& other) {
-        return (x == other.x && y == other.y);
-    }
-};
-
-struct WH {
-    int w;
-    int h;
-};
-
-using Offset     = XY;
-using Coords     = XY;
-using Dimensions = WH;
 
 /// Defines a reference coordinate's position relative to the bounds of an object to be drawn
 enum class Anchor {
@@ -103,8 +66,10 @@ public:
 
     // ======== API ========
 
-    void setBrightness(uint8_t brightness); ///< Set backlight brightness
+    /// Sets the backlight brightness.
+    void setBrightness(uint8_t brightness);
 
+    /// Fills the entire screen with a color.
     void fillScreen(uint16_t color);
 
     /// Print text with (x,y) as a specified anchor point for the text bounding box.
