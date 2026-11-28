@@ -75,63 +75,52 @@ Screen::Exit TimerScreen::update() {
     if (!focused)
         return exit;
 
-    // Get button events/states
-    const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
-    const bool leftHeld      = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::HELD;
-    const bool centerPressed = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::PRESSED;
-    const bool centerHeld    = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::HELD;
-    const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
-
-    const bool leftAndRightHolding = (buttonManager.getState(Button::Name::LEFT) == Button::State::HOLDING) &&
-                                     (buttonManager.getState(Button::Name::RIGHT) == Button::State::HOLDING);
-
     switch (state) {
         case State::NOT_ENTERED: {
-            if (leftPressed)
+            if (buttonManager.isPressed(Button::LEFT))
                 exit = Screen::Exit::LEFT;
-            else if (rightPressed)
+            else if (buttonManager.isPressed(Button::RIGHT))
                 exit = Screen::Exit::RIGHT;
-            else if (centerPressed)
+            else if (buttonManager.isPressed(Button::CENTER))
                 state = State::ENTERED;
         } break;
 
         case State::ENTERED: {
-            if (centerPressed)
+            if (buttonManager.isPressed(Button::CENTER))
                 state = State::NOT_ENTERED;
-            else if (leftHeld)
+            else if (buttonManager.isHeld(Button::LEFT))
                 timer.reset();
-            else if (rightPressed) {
+            else if (buttonManager.isPressed(Button::RIGHT)) {
                 localDuration   = timer.getStartDuration();
                 adjustmentField = HOURS;
                 state           = State::SETTING;
-            } else if (leftPressed)
+            } else if (buttonManager.isPressed(Button::LEFT))
                 timer.press();
         } break;
 
         case State::SETTING: {
-            if (leftAndRightHolding)
+            if (buttonManager.isHolding(Button::LEFT) && buttonManager.isHolding(Button::RIGHT))
                 // Discard changes
                 state = State::ENTERED;
-            else if (centerHeld) {
+            else if (buttonManager.isHeld(Button::CENTER)) {
                 // Save changes
                 timer.set(localDuration);
                 state = State::ENTERED;
             } else {
                 // Adjust fields
-                if (centerPressed)
+                if (buttonManager.isPressed(Button::CENTER))
                     adjustmentField = (adjustmentField == HOURS)     ? MINUTES
                                       : (adjustmentField == MINUTES) ? SECONDS
                                                                      : HOURS;
 
-                if (leftPressed || rightPressed) {
-                    const bool increase = rightPressed;
+                if (buttonManager.isPressed(Button::LEFT) || buttonManager.isPressed(Button::RIGHT)) {
 
                     uint8_t& field = (adjustmentField == HOURS)     ? localDuration.h
                                      : (adjustmentField == MINUTES) ? localDuration.m
                                                                     : localDuration.s;
 
                     uint8_t maxValue = (adjustmentField == HOURS) ? 24 : 60;
-                    if (increase)
+                    if (buttonManager.isPressed(Button::RIGHT))
                         field = (field + 1) % maxValue;
                     else // decrease
                         field = (field == 0) ? maxValue - 1 : field - 1;

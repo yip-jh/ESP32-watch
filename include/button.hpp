@@ -5,7 +5,7 @@
 #include <cstdint>
 
 struct Button {
-    using Name = config::ButtonName;
+    using enum config::ButtonName;
 
     enum class State {
         NOT_PRESSING, ///< Inactive
@@ -42,15 +42,25 @@ struct Button {
 /// Manages input for all buttons defined in config, processing raw values into events for
 /// handling. Usage:
 /// 1. Call init() in setup.
-/// 2. Call update() then access button events using `getEvent(name)` and handle them.
+/// 2. Call update() then access button states and events using the "is" methods and handle them.
 /// Each `update()` wipes the previous event.
 class ButtonManager {
 private:
     std::array<Button, config::BUTTON_COUNT> buttons;
 
+    Button::State getState(config::ButtonName name) const;
+    Button::Event getEvent(config::ButtonName name) const;
+
 public:
     void init();
     void update();
-    Button::State getState(config::ButtonName name) const;
-    Button::Event getEvent(config::ButtonName name) const;
+
+    bool isPressed(config::ButtonName name) const;
+    bool isClicked(config::ButtonName name) const;
+    bool isHeld(config::ButtonName name) const;
+    bool isReleased(config::ButtonName name) const;
+
+    bool isNotPressing(config::ButtonName name) const;
+    bool isPressing(config::ButtonName name) const;
+    bool isHolding(config::ButtonName name) const;
 };

@@ -67,41 +67,34 @@ Screen::Exit MediaScreen::update() {
     if (!focused)
         return exit;
 
-    // Get button events used
-    const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
-    const bool centerPressed = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::PRESSED;
-    const bool centerClicked = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::CLICKED;
-    const bool centerHeld    = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::HELD;
-    const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
-
     if (state == State::UNENTERED) {
         // Left/right press: exit screen
-        if (leftPressed)
+        if (buttonManager.isPressed(Button::LEFT))
             exit = Screen::Exit::LEFT;
-        else if (rightPressed)
+        else if (buttonManager.isPressed(Button::RIGHT))
             exit = Screen::Exit::RIGHT;
 
         // Center click: play/pause media
-        else if (centerClicked)
+        else if (buttonManager.isClicked(Button::CENTER))
             media.press();
 
         // Center hold: enter modes
-        else if (centerHeld)
+        else if (buttonManager.isHeld(Button::CENTER))
             state = State::TRACK;
     } else {
         // Center hold: exit
-        if (centerHeld)
+        if (buttonManager.isHeld(Button::CENTER))
             state = State::UNENTERED;
 
         // Center press: change mode
-        if (centerPressed) {
+        if (buttonManager.isPressed(Button::CENTER)) {
             state = (state == State::TRACK)      ? State::PLAYBACK
                     : (state == State::PLAYBACK) ? State::VOLUME
                     : (state == State::VOLUME)   ? State::CONNECT
                                                  : State::TRACK;
         }
 
-        if (leftPressed) {
+        if (buttonManager.isPressed(Button::LEFT)) {
             if (state == State::TRACK)
                 media.prev();
             else if (state == State::PLAYBACK)
@@ -110,7 +103,7 @@ Screen::Exit MediaScreen::update() {
                 media.softer();
             else
                 media.begin();
-        } else if (rightPressed) {
+        } else if (buttonManager.isPressed(Button::RIGHT)) {
             if (state == State::TRACK)
                 media.next();
             else if (state == State::PLAYBACK)

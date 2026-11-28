@@ -51,6 +51,24 @@ static void updateButton(Button& b) {
     b.oldRawValue = b.newRawValue;
 }
 
+// ======== PRIVATE METHODS ========
+
+Button::State ButtonManager::getState(config::ButtonName name) const {
+    const size_t index = static_cast<size_t>(name);
+    if (index < config::BUTTON_COUNT)
+        return buttons[index].state;
+    else
+        return Button::State::NOT_PRESSING;
+}
+
+Button::Event ButtonManager::getEvent(config::ButtonName name) const {
+    size_t index = static_cast<size_t>(name);
+    if (index < config::BUTTON_COUNT)
+        return buttons[index].event;
+    else
+        return Button::Event::NONE;
+}
+
 // ======== PUBLIC METHODS ========
 
 void ButtonManager::init() {
@@ -70,18 +88,30 @@ void ButtonManager::update() {
     for (size_t i = 0; i < config::BUTTON_COUNT; ++i) updateButton(buttons[i]);
 }
 
-Button::State ButtonManager::getState(config::ButtonName name) const {
-    const size_t index = static_cast<size_t>(name);
-    if (index < config::BUTTON_COUNT)
-        return buttons[index].state;
-    else
-        return Button::State::NOT_PRESSING;
+bool ButtonManager::isPressed(config::ButtonName name) const {
+    return ButtonManager::getEvent(name) == Button::Event::PRESSED;
 }
 
-Button::Event ButtonManager::getEvent(config::ButtonName name) const {
-    size_t index = static_cast<size_t>(name);
-    if (index < config::BUTTON_COUNT)
-        return buttons[index].event;
-    else
-        return Button::Event::NONE;
+bool ButtonManager::isClicked(config::ButtonName name) const {
+    return ButtonManager::getEvent(name) == Button::Event::CLICKED;
+}
+
+bool ButtonManager::isHeld(config::ButtonName name) const {
+    return ButtonManager::getEvent(name) == Button::Event::HELD;
+}
+
+bool ButtonManager::isReleased(config::ButtonName name) const {
+    return ButtonManager::getEvent(name) == Button::Event::RELEASED;
+}
+
+bool ButtonManager::isNotPressing(config::ButtonName name) const {
+    return ButtonManager::getState(name) == Button::State::NOT_PRESSING;
+}
+
+bool ButtonManager::isPressing(config::ButtonName name) const {
+    return ButtonManager::getState(name) == Button::State::PRESSING;
+}
+
+bool ButtonManager::isHolding(config::ButtonName name) const {
+    return ButtonManager::getState(name) == Button::State::HOLDING;
 }

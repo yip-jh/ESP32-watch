@@ -84,15 +84,6 @@ Screen::Exit ClockScreen::update() {
     if (!focused)
         return exit;
 
-    // Get button events and states used
-    const bool centerClicked = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::CLICKED;
-    const bool centerHeld    = buttonManager.getEvent(Button::Name::CENTER) == Button::Event::HELD;
-    const bool leftPressed   = buttonManager.getEvent(Button::Name::LEFT) == Button::Event::PRESSED;
-    const bool rightPressed  = buttonManager.getEvent(Button::Name::RIGHT) == Button::Event::PRESSED;
-
-    const bool leftAndRightHolding = (buttonManager.getState(Button::Name::LEFT) == Button::State::HOLDING) &&
-                                     (buttonManager.getState(Button::Name::RIGHT) == Button::State::HOLDING);
-
     // Normal mode
     if (!adjusting) {
         tf = clock.getTimeFields(); // update time
@@ -101,33 +92,33 @@ Screen::Exit ClockScreen::update() {
             syncRequested = false;
 
         // Center button held: cancel sync and enter adjusting mode
-        if (centerHeld) {
+        if (buttonManager.isHeld(Button::CENTER)) {
             if (syncRequested) {
                 clock.cancelSync();
                 syncRequested = false;
             }
             adjustmentField = HOURS;
             savedMonthDay   = tf.monthDay;
-            adjusting = true;
+            adjusting       = true;
         }
 
         // Center button clicked: request time sync
-        else if (centerClicked && !syncRequested) {
+        else if (buttonManager.isClicked(Button::CENTER) && !syncRequested) {
             clock.requestSync();
             syncRequested = true;
         }
 
         // Left/right: exit
-        if (leftPressed)
+        if (buttonManager.isPressed(Button::LEFT))
             exit = Screen::Exit::LEFT;
-        else if (rightPressed)
+        else if (buttonManager.isPressed(Button::RIGHT))
             exit = Screen::Exit::RIGHT;
     }
 
     // Adjustment mode
     else {
         // Center button clicked: change adjusting field
-        if (centerClicked) {
+        if (buttonManager.isClicked(Button::CENTER)) {
             adjustmentField = (adjustmentField == HOURS)      ? MINUTES
                               : (adjustmentField == MINUTES)  ? SECONDS
                               : (adjustmentField == SECONDS)  ? MONTHDAY
@@ -135,12 +126,10 @@ Screen::Exit ClockScreen::update() {
                               : (adjustmentField == MONTH)    ? YEAR
                               : (adjustmentField == YEAR)     ? USE_24HR
                                                               : HOURS;
-
         }
 
         // Left/right button: adjust field
-        if (leftPressed || rightPressed) {
-            const bool increasing = rightPressed;
+        if (buttonManager.isPressed(Button::LEFT) || buttonManager.isPressed(Button::RIGHT)) {
 
             if (adjustmentField == USE_24HR)
                 use_24hr = !use_24hr;
@@ -152,7 +141,7 @@ Screen::Exit ClockScreen::update() {
                              : (adjustmentField == MONTH)    ? tf.month
                                                              : tf.year;
 
-                if (increasing)
+                if (buttonManager.isPressed(Button::RIGHT))
                     ++value;
                 else
                     --value;
@@ -186,14 +175,14 @@ Screen::Exit ClockScreen::update() {
         }
 
         // Center button held: save changes exit adjusting mode
-        if (centerHeld) {
+        if (buttonManager.isHeld(Button::CENTER)) {
             clock.setTime(tf);
             syncRequested = false;
-            adjusting = false;
+            adjusting     = false;
         }
 
         // Left+right held: discard changes and exit adjustment mode
-        else if (leftAndRightHolding) {
+        else if (buttonManager.isHolding(Button::LEFT) && buttonManager.isHolding(Button::RIGHT)) {
             adjusting = false;
         }
     }
