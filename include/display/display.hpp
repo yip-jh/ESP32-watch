@@ -5,8 +5,8 @@
 #include <Adafruit_GFX.h>
 
 #include <cstdint>
+#include <cstddef>
 #include <utility>
-#include <string_view>
 
 struct XY {
     int x;
@@ -66,6 +66,12 @@ enum class Alignment {
     RIGHT,
 };
 
+/// One chunk of text: content and text color
+struct TextChunk {
+    const char* text;
+    uint16_t color;
+};
+
 /// Displays data through API methods.
 /// Initialize with an Adafruit_ST7789 instance.
 class Display {
@@ -103,10 +109,20 @@ public:
 
     /// Print text with (x,y) as a specified anchor point for the text bounding box.
     /// Multiple lines are aligned using the specified alignment.
-    void print(const char* text, //
-               Coords coords,
-               Anchor anchor,
-               Alignment alignment,
-               uint8_t size,
-               uint16_t color);
+    void print(const char* text,
+               const Coords coords       = {0, 0},
+               const Anchor anchor       = Anchor::TOP_LEFT,
+               const Alignment alignment = Alignment::LEFT,
+               const uint8_t size        = 1,
+               const uint16_t color      = 0);
+
+    /// Print multiple text chunks with (x,y) as a specified anchor point for the text bounding box.
+    /// Each chunk can be colored differently even across lines.
+    /// Multiple lines are aligned using the specified alignment.
+    void print(const TextChunk* textChunks,
+               const size_t chunkCount,
+               const Coords coords       = {0, 0},
+               const Anchor anchor       = Anchor::TOP_LEFT,
+               const Alignment alignment = Alignment::LEFT,
+               const uint8_t size        = 1);
 };
