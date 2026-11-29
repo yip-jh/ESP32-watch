@@ -1,11 +1,12 @@
 #include "screens/test_screen.hpp"
 
 #include "config.hpp"
-#include "display/grid.hpp"
+#include "display/display.hpp"
+#include "display/anchor.hpp"
 #include "display/palette.hpp"
+#include "display/fonts.hpp"
 
 #include <algorithm>
-#include <cstddef>
 
 namespace {
     int gridRows {8};
@@ -18,32 +19,36 @@ namespace {
 void TestScreen::draw() {
     display.fillScreen(palette::white);
 
-    const BoundingBox bounds {{0, 0}, {config::TFT_WIDTH, config::TFT_HEIGHT}};
-    const Grid grid {bounds, gridRows, gridCols};
+    display.setFont(font::obel_7pt);
+    display.print("top\nleft", {{60, 60}, Anchor::Mode::BOTTOM_RIGHT}, Alignment::LEFT, 1, palette::red);   // top left
+    display.print("top\nright", {{60, 60}, Anchor::Mode::BOTTOM_LEFT}, Alignment::RIGHT, 2, palette::blue); // top right
+    display.print(
+        "bottom\nleft", {{60, 60}, Anchor::Mode::TOP_RIGHT}, Alignment::LEFT, 1, palette::green); // bottom left
+    display.print(
+        "bottom\nright", {{60, 60}, Anchor::Mode::TOP_LEFT}, Alignment::RIGHT, 2, palette::orange); // bottom right
 
-    static constexpr uint16_t colors[] = {
-        palette::red,
-        palette::orange,
-        palette::yellow,
-        palette::green,
-        palette::cyan,
-        palette::blue,
-        palette::magenta,
-    };
-    constexpr std::size_t colorCount = sizeof(colors) / sizeof(colors[0]);
+    display.setFont(font::obel_7pt, true);
+    const char* longText1 = "The quick brown\n"
+                            "fox jumped over\n"
+                            "the lazy dog.";
 
-    char label[8];
-    for (int row {0}; row < gridRows; ++row) {
-        for (int col {0}; col < gridCols; ++col) {
-            const Point corner = grid.getPoint(row, col, Anchor::Mode::TOP_LEFT);
-            display.print("+", {corner, Anchor::Mode::TOP_LEFT}, Alignment::LEFT, 1, palette::grey);
+    display.print(longText1, {{120, 120}, Anchor::Mode::TOP_LEFT}, Alignment::RIGHT, 1, palette::red);
 
-            std::snprintf(label, sizeof(label), "%d,%d", row, col);
-            const Point center = grid.getPoint(row, col, Anchor::Mode::CENTER);
-            display.print(
-                label, {center, Anchor::Mode::CENTER}, Alignment::CENTER, 1, colors[(row + col) % colorCount]);
-        }
-    }
+    display.setFont(font::obel_7pt, false, true);
+    const char* longText2 = "Lorem ipsum\n"
+                            "dolor sit amet,\n"
+                            "consectetur\n"
+                            "adipiscing\n"
+                            "elit, sed\n"
+                            "do eiusmod\n"
+                            "tempor\n"
+                            "incididunt\n"
+                            "ut labore";
+
+    display.print(longText2, {{120, 120}, Anchor::Mode::TOP_RIGHT}, Alignment::CENTER, 1, palette::blue);
+
+    display.setFont(font::obel_36pt, true, true);
+    display.print("BIG", {{240, 240}, Anchor::Mode::BOTTOM_RIGHT}, Alignment::RIGHT, 1, palette::black);
 
     display.render();
 }

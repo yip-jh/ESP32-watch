@@ -1,6 +1,7 @@
 #include "display/display.hpp"
 #include "display/xywh.hpp"
 #include "display/anchor.hpp"
+#include "display/fonts.hpp"
 
 #include "config.hpp"
 
@@ -171,4 +172,21 @@ void Display::print(const TextChunk* textChunks,
                 gfx->write(static_cast<uint8_t>(c));
         }
     }
+}
+
+void Display::setFont(const GFXfont* font) {
+    if (!gfx)
+        return;
+    gfx->setFont(font);
+}
+
+void Display::setFont(const FontFamily& font, bool bold, bool italic) {
+    if (bold && italic)
+        setFont(font.boldItalic);
+    else if (bold)
+        setFont(font.bold);
+    else if (italic)
+        setFont(font.italic);
+    else
+        setFont(font.normal);
 }
