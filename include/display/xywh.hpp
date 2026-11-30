@@ -36,6 +36,7 @@ struct WH {
 
 using Offset     = XY;
 using Point      = XY;
+using Margin     = XY;
 using Dimensions = WH;
 
 struct BoundingBox {

@@ -1,7 +1,8 @@
 #pragma once
 #include "display/xywh.hpp"
 
-/// Consists of a point and a mode describing the positioning of that point relative to an object
+/// Describes where a point sits relative to an object's bounding box so objects can be positioned
+/// relative to the edges, corners or center.
 struct Anchor {
 public:
     enum class Mode {
@@ -16,22 +17,27 @@ public:
         BOTTOM_RIGHT,
     };
 
-    Point point {};
-    Mode mode;
+    /// The coordinates of the anchor point.
+    Point point {0, 0};
+    /// The position of the anchor point relative to an object's bounding box.
+    Mode mode {Mode::TOP_LEFT};
+    /// An optional x,y offset applied to the returned origin in `getOrigin`
+    Margin margin {0, 0};
 
-    /// Get the top left point of a rectangle of dimension `dims` from the given anchor
+    /// Get an origin point for an object within a bounding box `dims` from the given anchor
+    /// to use as a cursor position for drawing objects.
     static Point getOrigin(Anchor anchor, Dimensions dims) {
         auto getXOffset = [&]() {
             switch (anchor.mode) {
                 case Anchor::Mode::TOP_LEFT:
                 case Anchor::Mode::LEFT:
-                case Anchor::Mode::BOTTOM_LEFT:  return 0;
+                case Anchor::Mode::BOTTOM_LEFT:  return anchor.margin.x;
                 case Anchor::Mode::TOP:
                 case Anchor::Mode::CENTER:
                 case Anchor::Mode::BOTTOM:       return -dims.w / 2;
                 case Anchor::Mode::RIGHT:
                 case Anchor::Mode::TOP_RIGHT:
-                case Anchor::Mode::BOTTOM_RIGHT: return -dims.w;
+                case Anchor::Mode::BOTTOM_RIGHT: return -dims.w - anchor.margin.x;
             }
             return 0;
         };
@@ -40,13 +46,13 @@ public:
             switch (anchor.mode) {
                 case Anchor::Mode::TOP_LEFT:
                 case Anchor::Mode::TOP:
-                case Anchor::Mode::TOP_RIGHT:    return 0;
+                case Anchor::Mode::TOP_RIGHT:    return anchor.margin.y;
                 case Anchor::Mode::LEFT:
                 case Anchor::Mode::CENTER:
                 case Anchor::Mode::RIGHT:        return -dims.h / 2;
                 case Anchor::Mode::BOTTOM_LEFT:
                 case Anchor::Mode::BOTTOM:
-                case Anchor::Mode::BOTTOM_RIGHT: return -dims.h;
+                case Anchor::Mode::BOTTOM_RIGHT: return -dims.h - anchor.margin.y;
             }
             return 0;
         };
@@ -55,8 +61,9 @@ public:
         return anchor.point + offset;
     }
 
-    /// Get the anchor point of the specified mode for a bounding box of dimension
-    /// `dims` and the specified top-left corner.
+    /// Get the anchor point at the specified position defined by `mode`
+    /// for a bounding box of dimension `dims` drawn at the specified top-left corner.
+    /// Margin is zero.
     static Anchor fromBoundingBox(Anchor::Mode mode, BoundingBox box) {
         const Offset offset = getOrigin({{0, 0}, mode}, box.dimensions);
         return {box.origin - offset, mode};

@@ -70,7 +70,7 @@ public:
     /// Print text with (x,y) as a specified anchor point for the text bounding box.
     /// Multiple lines are aligned using the specified alignment.
     void print(const char* text,
-               const Anchor anchor       = {{0, 0}, Anchor::Mode::TOP_LEFT},
+               const Anchor anchor       = Anchor {},
                const Alignment alignment = Alignment::LEFT,
                const uint8_t size        = 1,
                const uint16_t color      = 0);
@@ -80,7 +80,7 @@ public:
     /// Multiple lines are aligned using the specified alignment.
     void print(const TextChunk* textChunks,
                const size_t chunkCount,
-               const Anchor anchor       = {{0, 0}, Anchor::Mode::TOP_LEFT},
+               const Anchor anchor       = Anchor {},
                const Alignment alignment = Alignment::LEFT,
                const uint8_t size        = 1);
 };
