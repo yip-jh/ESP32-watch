@@ -27,7 +27,6 @@ struct TextChunk {
     Color color;
 };
 
-
 /// Displays data through API methods.
 /// Initialize with an Adafruit_ST7789 instance.
 class Display {
@@ -93,7 +92,7 @@ public:
                const Anchor anchor       = Anchor {},
                const Alignment alignment = Alignment::LEFT,
                const uint8_t size        = 1,
-               const Color color      = 0);
+               const Color color         = 0);
 
     /// Print multiple text chunks with (x,y) as a specified anchor point for the text bounding box.
     /// Each chunk can be colored differently even across lines.
