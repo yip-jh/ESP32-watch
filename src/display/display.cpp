@@ -73,11 +73,45 @@ void Display::fillScreen(uint16_t color) {
     gfx->fillScreen(color);
 }
 
+// ======== SHAPES ========
+
+void Display::drawLine(Point p0, Point p1, Color color) {
+    if (!gfx)
+        return;
+    gfx->drawLine(p0.x, p0.y, p1.x, p1.y, color);
+}
+
+void Display::drawRect(BoundingBox box, Color color) {
+    if (!gfx)
+        return;
+    gfx->drawRect(box.origin.x, box.origin.y, box.dimensions.w, box.dimensions.h, color);
+}
+
+void Display::fillRect(BoundingBox box, Color color) {
+    if (!gfx)
+        return;
+    gfx->fillRect(box.origin.x, box.origin.y, box.dimensions.w, box.dimensions.h, color);
+}
+
+void Display::drawCircle(Point center, int radius, Color color) {
+    if (!gfx || radius < 0)
+        return;
+    gfx->drawCircle(center.x, center.y, radius, color);
+}
+
+void Display::fillCircle(Point center, int radius, Color color) {
+    if (!gfx || radius < 0)
+        return;
+    gfx->fillCircle(center.x, center.y, radius, color);
+}
+
+// ======== TEXT ========
+
 void Display::print(const char* text, //
                     const Anchor anchor,
                     const Alignment alignment,
                     const uint8_t size,
-                    const uint16_t color) {
+                    const Color color) {
     TextChunk textChunk {text, color};
     print(&textChunk, 1, anchor, alignment, size);
 }
@@ -87,7 +121,6 @@ void Display::print(const TextChunk* textChunks,
                     const Anchor anchor,
                     const Alignment alignment,
                     const uint8_t size) {
-
     if (!gfx)
         return;
 

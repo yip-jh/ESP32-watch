@@ -19,11 +19,14 @@ enum class Alignment {
     RIGHT,
 };
 
+using Color = uint16_t;
+
 /// One chunk of text: content and text color
 struct TextChunk {
     const char* text;
-    uint16_t color;
+    Color color;
 };
+
 
 /// Displays data through API methods.
 /// Initialize with an Adafruit_ST7789 instance.
@@ -59,6 +62,23 @@ public:
     /// Fills the entire screen with a color.
     void fillScreen(uint16_t color);
 
+    // ======== SHAPES ========
+
+    /// Draw a line.
+    void drawLine(Point p0, Point p1, Color color);
+
+    /// Draw a one-pixel rectangle outline.
+    void drawRect(BoundingBox box, Color color);
+
+    /// Draw a filled rectangle.
+    void fillRect(BoundingBox box, Color color);
+
+    /// Draw a circle outline.
+    void drawCircle(Point center, int radius, Color color);
+
+    /// Draw a filled circle.
+    void fillCircle(Point center, int radius, Color color);
+
     // ======== TEXT ========
 
     /// Select the font used by print(), `nullptr` uses the built-in font.
@@ -73,7 +93,7 @@ public:
                const Anchor anchor       = Anchor {},
                const Alignment alignment = Alignment::LEFT,
                const uint8_t size        = 1,
-               const uint16_t color      = 0);
+               const Color color      = 0);
 
     /// Print multiple text chunks with (x,y) as a specified anchor point for the text bounding box.
     /// Each chunk can be colored differently even across lines.
