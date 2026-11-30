@@ -3,11 +3,8 @@
 #include "display/xywh.hpp"
 
 #include "config.hpp"
-#include "helpers.hpp"
 
 #include <algorithm>
-#include <array>
-#include <numeric>
 #include <utility>
 
 /// A grid defined by a bounding box and a row/column count.
@@ -16,11 +13,6 @@ private:
     BoundingBox box {{0, 0}, {0, 0}};
     int rows {1}; ///< Minimum 1, maximum screen height pixels
     int cols {1}; ///< Minimum 1, maximum screen width pixels
-
-    std::array<int, config::TFT_WIDTH> cellWidths {};
-    std::array<int, config::TFT_HEIGHT> cellHeights {};
-    std::array<int, config::TFT_WIDTH> cellXOffsets {};
-    std::array<int, config::TFT_HEIGHT> cellYOffsets {};
 
     static int clampRowCount(int rowCount) {
         return std::clamp(rowCount, 1, static_cast<int>(config::TFT_HEIGHT));
@@ -38,13 +30,49 @@ private:
         return std::clamp(colIndex, 0, cols - 1);
     }
 
-    void assignCellBoxes() {
-        distribute(std::max(0, box.dimensions.w), cols, cellWidths);
-        distribute(std::max(0, box.dimensions.h), rows, cellHeights);
+    /// Get the number of items at slot index `index` after an even distribution of
+    /// `items` items into `slots` slots with a maximum difference of 1 between slots.
+    static int getDistributed(int items, int slots, int index) {
+        // Reject invalid parameters
+        if (items < 0 || slots <= 0 || index < 0 || index >= slots)
+            return 0;
 
-        // Cache cell offsets
-        std::partial_sum(cellWidths.begin(), cellWidths.end(), cellXOffsets.begin());
-        std::partial_sum(cellHeights.begin(), cellHeights.end(), cellYOffsets.begin());
+        // allocate slots the base amount
+        int base      = items / slots;
+        int remainder = items % slots;
+
+        // if remaining items is more than half the number of slots, correct remainder by subtraction instead
+        // prevents double-add on center slot due to rounding later
+        int correction {1};
+        if (remainder > slots / 2) {
+            ++base;
+            correction = -1;
+            remainder  = slots - remainder;
+        }
+
+        int out = base;
+
+        // if remaining items is odd, leave one in the center 1/2 slots
+        // center is either the single center slot, or the right slot of the center 2
+        if (remainder % 2 == 1) {
+            if (index == slots / 2)
+                out += correction;
+            remainder -= 1;
+        }
+
+        // halve remainder and slots for each side of the mirror
+        const int halfRemainder = remainder / 2;
+        const int halfSlots     = slots / 2;
+
+        // mirror over first half slots (exclude center), then copy to the other side
+        for (int i {0}; i < halfRemainder; ++i) {
+            // Index is the distribution float rounded to the nearest integer
+            const int idx = (halfSlots * i + halfRemainder / 2) / halfRemainder;
+            if (idx == index || slots - 1 - idx == index)
+                out += correction;
+        }
+
+        return out;
     }
 
 public:
@@ -52,33 +80,38 @@ public:
     Grid(BoundingBox box, int rowCount = 1, int colCount = 1) :
         box {box},
         rows {clampRowCount(rowCount)},
-        cols {clampColCount(colCount)} {
-        assignCellBoxes();
-    }
+        cols {clampColCount(colCount)} {}
 
     /// Set this grid's row and column count
     void setSize(int rowCount, int colCount) {
         rows = clampRowCount(rowCount);
         cols = clampColCount(colCount);
-        assignCellBoxes();
     }
 
     /// Set this grid's bounding box
     void setBoundingBox(BoundingBox boundingBox) {
         box = boundingBox;
-        assignCellBoxes();
     }
 
     /// Get a cell's bounding box
     BoundingBox getCellBox(int rowIndex, int colIndex) const {
-        const Offset offset {
-            cellXOffsets[colIndex] - cellWidths[colIndex],
-            cellYOffsets[rowIndex] - cellHeights[rowIndex],
-        };
+        rowIndex = clampRowIndex(rowIndex);
+        colIndex = clampColIndex(colIndex);
+
+        const int totalWidth  = std::max(0, box.dimensions.w);
+        const int totalHeight = std::max(0, box.dimensions.h);
+
+        int offsetX {0};
+        for (int c {0}; c < colIndex; ++c)
+            offsetX += getDistributed(totalWidth, cols, c);
+
+        int offsetY {0};
+        for (int r {0}; r < rowIndex; ++r)
+            offsetY += getDistributed(totalHeight, rows, r);
 
         return {
-            box.origin + offset,
-            Dimensions {cellWidths[colIndex], cellHeights[rowIndex]},
+            box.origin + Offset {offsetX, offsetY},
+            Dimensions {getDistributed(totalWidth, cols, colIndex), getDistributed(totalHeight, rows, rowIndex)},
         };
     }
 
