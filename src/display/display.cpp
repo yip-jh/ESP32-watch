@@ -95,7 +95,7 @@ void Display::print(const TextChunk* textChunks,
     gfx->setTextSize(size);
 
     // Merge inside a buffer for analysis and create a string view for later
-    constexpr size_t bufferSize = config::MAX_TEXT_LENGTH + 1;
+    constexpr size_t bufferSize = config::MAX_PRINT_TEXT_LENGTH + 1;
     char merged[bufferSize];
     size_t mergedLen {0};
 
@@ -120,8 +120,8 @@ void Display::print(const TextChunk* textChunks,
     // Gets the aligned x position to draw the line relative to maxWidth
     auto getAlignedX = [&](const int x, std::string_view line, const int maxWidth) {
         // Copy line from string view into a null-terminated buffer
-        char lineBuffer[config::MAX_LINE_LENGTH + 1] {};
-        const size_t copyLen = std::min(line.size(), static_cast<size_t>(config::MAX_LINE_LENGTH));
+        char lineBuffer[config::MAX_PRINT_LINE_LENGTH + 1] {};
+        const size_t copyLen = std::min(line.size(), static_cast<size_t>(config::MAX_PRINT_LINE_LENGTH));
         line.copy(lineBuffer, copyLen);
         lineBuffer[copyLen] = '\0';
 

@@ -80,8 +80,12 @@ namespace config {
     inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
 
     // ======== DISPLAY ========
-    inline constexpr uint8_t MAX_LINE_LENGTH = 255; ///< Maximum chars in one line of display-printed text
-    inline constexpr uint8_t MAX_TEXT_LENGTH = 255; ///< Maximum chars across all lines of a text printed in one call
-    inline constexpr uint16_t MAX_YEAR       = 2099;
-    inline constexpr bool DEFAULT_USE_24HR   = false;
+
+    /// Maximum chars in a single line of display-printed text in one Display::print() call
+    inline constexpr size_t MAX_PRINT_LINE_LENGTH = 255;
+    /// Maximum chars for the entire text (all lines) printed in one Display::print() call
+    inline constexpr size_t MAX_PRINT_TEXT_LENGTH = 255;
+
+    inline constexpr uint16_t MAX_YEAR     = 2099;
+    inline constexpr bool DEFAULT_USE_24HR = false;
 }
