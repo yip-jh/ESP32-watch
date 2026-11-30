@@ -1,7 +1,6 @@
 #pragma once
 #include "config.hpp"
-#include "display/xywh.hpp"
-#include "display/anchor.hpp"
+#include "display/geometry.hpp"
 
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>
@@ -13,7 +12,7 @@
 struct FontFamily;
 
 /// Multi-line text alignment
-enum class Alignment {
+enum class TextAlign {
     LEFT,
     CENTER,
     RIGHT,
@@ -21,8 +20,8 @@ enum class Alignment {
 
 using Color = uint16_t;
 
-/// One chunk of text: content and text color
-struct TextChunk {
+/// One colored piece of text.
+struct ColoredText {
     const char* text;
     Color color;
 };
@@ -63,19 +62,15 @@ public:
 
     // ======== SHAPES ========
 
-    /// Draw a line.
+    /// Draw a line between 2 points
     void drawLine(Point p0, Point p1, Color color);
 
-    /// Draw a one-pixel rectangle outline.
-    void drawRect(BoundingBox box, Color color);
+    /// Draw a rectangle
+    void drawRect(Box box, Color color);
+    void fillRect(Box box, Color color);
 
-    /// Draw a filled rectangle.
-    void fillRect(BoundingBox box, Color color);
-
-    /// Draw a circle outline.
+    /// Draw a circle
     void drawCircle(Point center, int radius, Color color);
-
-    /// Draw a filled circle.
     void fillCircle(Point center, int radius, Color color);
 
     // ======== TEXT ========
@@ -86,20 +81,27 @@ public:
     /// Select a style from a font family (with bold and italic variants) for print().
     void setFont(const FontFamily& font, bool bold = false, bool italic = false);
 
-    /// Print text with (x,y) as a specified anchor point for the text bounding box.
-    /// Multiple lines are aligned using the specified alignment.
-    void print(const char* text,
-               const Anchor anchor       = Anchor {},
-               const Alignment alignment = Alignment::LEFT,
-               const uint8_t size        = 1,
-               const Color color         = 0);
+    /// Get the dimensions of a piece of text drawn at size `size`.
+    /// Can be used before printing to check if the text meets certain spatial requirements.
+    Dimensions getDimensions(const char* text, const uint8_t size);
 
-    /// Print multiple text chunks with (x,y) as a specified anchor point for the text bounding box.
-    /// Each chunk can be colored differently even across lines.
-    /// Multiple lines are aligned using the specified alignment.
-    void print(const TextChunk* textChunks,
-               const size_t chunkCount,
-               const Anchor anchor       = Anchor {},
-               const Alignment alignment = Alignment::LEFT,
-               const uint8_t size        = 1);
+    /// Print text at size `size` in color `color`.
+    /// The text is printed with point `point` at position `position` of the text's bounding box.
+    /// Multiple lines aligned according to `alignment`.
+    void print(const char* text,
+               const uint8_t size,
+               const Color color,
+               const Position position,
+               const Point point,
+               const TextAlign alignment = TextAlign::LEFT);
+
+    /// Print multiple pieces of colored text at size `size`.
+    /// The text is printed with point `point` at position `position` of the text's bounding box.
+    /// Multiple lines are aligned according to `alignment`.
+    void print(const ColoredText sections[],
+               const size_t count,
+               const uint8_t size,
+               const Position position,
+               const Point point,
+               const TextAlign alignment = TextAlign::LEFT);
 };

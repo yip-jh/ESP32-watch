@@ -1,6 +1,5 @@
 #include "display/display.hpp"
-#include "display/xywh.hpp"
-#include "display/anchor.hpp"
+#include "display/geometry.hpp"
 #include "display/fonts.hpp"
 
 #include "config.hpp"
@@ -81,16 +80,20 @@ void Display::drawLine(Point p0, Point p1, Color color) {
     gfx->drawLine(p0.x, p0.y, p1.x, p1.y, color);
 }
 
-void Display::drawRect(BoundingBox box, Color color) {
+void Display::drawRect(Box box, Color color) {
     if (!gfx)
         return;
-    gfx->drawRect(box.origin.x, box.origin.y, box.dimensions.w, box.dimensions.h, color);
+    const Point origin          = box.getOrigin();
+    const Dimensions dimensions = box.getDimensions();
+    gfx->drawRect(origin.x, origin.y, dimensions.w, dimensions.h, color);
 }
 
-void Display::fillRect(BoundingBox box, Color color) {
+void Display::fillRect(Box box, Color color) {
     if (!gfx)
         return;
-    gfx->fillRect(box.origin.x, box.origin.y, box.dimensions.w, box.dimensions.h, color);
+    const Point origin          = box.getOrigin();
+    const Dimensions dimensions = box.getDimensions();
+    gfx->fillRect(origin.x, origin.y, dimensions.w, dimensions.h, color);
 }
 
 void Display::drawCircle(Point center, int radius, Color color) {
@@ -107,24 +110,36 @@ void Display::fillCircle(Point center, int radius, Color color) {
 
 // ======== TEXT ========
 
-void Display::print(const char* text, //
-                    const Anchor anchor,
-                    const Alignment alignment,
-                    const uint8_t size,
-                    const Color color) {
-    TextChunk textChunk {text, color};
-    print(&textChunk, 1, anchor, alignment, size);
+Dimensions Display::getDimensions(const char* text, const uint8_t size) {
+    if (!gfx || !text)
+        return {0, 0};
+
+    gfx->setTextSize(size);
+    return getOffsetAndDimensions(text).second;
 }
 
-void Display::print(const TextChunk* textChunks,
-                    const size_t chunkCount,
-                    const Anchor anchor,
-                    const Alignment alignment,
-                    const uint8_t size) {
+void Display::print(const char* text, //
+                    const uint8_t size,
+                    const Color color,
+                    const Position position,
+                    const Point point,
+                    const TextAlign alignment) {
     if (!gfx)
         return;
 
-    // Set size (constant)
+    ColoredText coloredText {text, color};
+    print(&coloredText, 1, size, position, point, alignment);
+}
+
+void Display::print(const ColoredText sections[],
+                    const size_t count,
+                    const uint8_t size,
+                    const Position position,
+                    const Point point,
+                    const TextAlign alignment) {
+    if (!gfx)
+        return;
+
     gfx->setTextSize(size);
 
     // Merge inside a buffer for analysis and create a string view for later
@@ -132,14 +147,14 @@ void Display::print(const TextChunk* textChunks,
     char merged[bufferSize];
     size_t mergedLen {0};
 
-    for (size_t i {0}; i < chunkCount; ++i) {
-        const TextChunk& chunk = textChunks[i];
-        if (!chunk.text)
+    for (size_t i {0}; i < count; ++i) {
+        const ColoredText& section = sections[i];
+        if (!section.text)
             continue;
 
-        const size_t len = std::strlen(chunk.text);
+        const size_t len = std::strlen(section.text);
         const size_t n   = std::min(len, bufferSize - 1 - mergedLen);
-        std::memcpy(merged + mergedLen, chunk.text, n);
+        std::memcpy(merged + mergedLen, section.text, n);
         mergedLen += n;
     }
     merged[mergedLen] = '\0';
@@ -147,8 +162,12 @@ void Display::print(const TextChunk* textChunks,
 
     // Get overall offset and dimensions
     const auto [offset, dims] = getOffsetAndDimensions(merged);
-    const Point origin        = Anchor::getOrigin(anchor, dims) + offset;
-    gfx->setCursor(origin.x, origin.y);
+
+    // Place the text's bounding box so its `position` point is at `point`
+    Box textBox {Point {0, 0}, dims};
+    textBox.move(position, point);
+    const Point cursor = textBox.getOrigin() + offset;
+    gfx->setCursor(cursor.x, cursor.y);
 
     // Gets the aligned x position to draw the line relative to maxWidth
     auto getAlignedX = [&](const int x, std::string_view line, const int maxWidth) {
@@ -160,29 +179,29 @@ void Display::print(const TextChunk* textChunks,
 
         // Return adjusted x position
         const auto lineWidth = getOffsetAndDimensions(lineBuffer).second.w;
-        return (alignment == Alignment::LEFT)     ? x
-               : (alignment == Alignment::CENTER) ? x + (maxWidth - lineWidth) / 2
+        return (alignment == TextAlign::LEFT)     ? x
+               : (alignment == TextAlign::CENTER) ? x + (maxWidth - lineWidth) / 2
                                                   : x + (maxWidth - lineWidth);
     };
 
     // Align the first line before drawing
     const size_t firstLineEnd        = merged_sv.find('\n');
     const std::string_view firstLine = merged_sv.substr(0, firstLineEnd);
-    gfx->setCursor(getAlignedX(origin.x, firstLine, dims.w), gfx->getCursorY());
+    gfx->setCursor(getAlignedX(cursor.x, firstLine, dims.w), gfx->getCursorY());
 
-    // Print each chunk char by char, handling newlines when encountered
+    // Print each section char by char, handling newlines when encountered
     size_t charsSeen {0}; /// Total chars seen, for looking up the merged string
-    for (size_t chunk_i {0}; chunk_i < chunkCount; ++chunk_i) {
+    for (size_t section_i {0}; section_i < count; ++section_i) {
 
-        const TextChunk& chunk = textChunks[chunk_i];
-        if (!chunk.text)
+        const ColoredText& section = sections[section_i];
+        if (!section.text)
             continue;
 
-        gfx->setTextColor(chunk.color);
+        gfx->setTextColor(section.color);
 
         // Print char by char
         for (size_t char_i {0};; ++char_i, ++charsSeen) {
-            const char c = chunk.text[char_i];
+            const char c = section.text[char_i];
             if (c == '\0')
                 break;
             else if (c == '\n') {
@@ -198,7 +217,7 @@ void Display::print(const TextChunk* textChunks,
                 const std::string_view line_sv = merged_sv.substr(lineStart, lineLen);
 
                 // Align x for the new line
-                int alignedX = getAlignedX(origin.x, line_sv, dims.w);
+                int alignedX = getAlignedX(cursor.x, line_sv, dims.w);
                 gfx->setCursor(alignedX, gfx->getCursorY());
             } else
                 // Print char

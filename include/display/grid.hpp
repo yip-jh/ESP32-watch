@@ -1,46 +1,54 @@
 #pragma once
-#include "display/anchor.hpp"
-#include "display/xywh.hpp"
+#include "display/geometry.hpp"
 
 /// A grid defined by a bounding box and a row/column count.
 class Grid {
 private:
-    BoundingBox box {{0, 0}, {0, 0}};
+    Box box;      ///< Grid bounding box
     int rows {1}; ///< Minimum 1, maximum screen height pixels
     int cols {1}; ///< Minimum 1, maximum screen width pixels
 
-    static int clampRowCount(int rowCount);
-    static int clampColCount(int colCount);
+    static int clampRowCount(int rowCount); ///< Clamps between 1 and screen height pixel count.
+    static int clampColCount(int colCount); ///< Clamps between 1 and screen width pixel count.
 
-    int clampRowIndex(int rowIndex) const;
-    int clampColIndex(int colIndex) const;
+    int clampRowIndex(int rowIndex) const; ///< Clamps to a valid row index for this grid.
+    int clampColIndex(int colIndex) const; ///< Clamps to a valid column index for this grid.
 
-    /// Get the number of items at slot index `index` after an even distribution of
-    /// `items` items into `slots` slots with a maximum difference of 1 between slots.
-    static int getDistributed(int items, int slots, int index);
+    /// Simulate a distribution of `items` items into `slots` slots,
+    /// then get the number of items at slot `index`.
+    static int getDistributedAt(int items, int slots, int index);
+
+    int getCellWidthAt(int index) const;
+    int getCellHeightAt(int index) const;
+
+    Grid(Box b) : box {b} {};
 
 public:
-    /// Constructor
-    Grid(BoundingBox box, int rowCount = 1, int colCount = 1);
+    /// Creates a grid from a bounding box.
+    static Grid from(Box b) {
+        return Grid {b};
+    }
 
-    /// Set this grid's row and column count
-    void setSize(int rowCount, int colCount);
+    /// Set this grid's row count (clamped to a safe value). Returns this grid.
+    Grid& setRows(int rowCount);
 
-    /// Set this grid's bounding box
-    void setBoundingBox(BoundingBox boundingBox);
+    /// Set this grid's column count (clamped to a safe value). Returns this grid.
+    Grid& setCols(int colCount);
 
-    /// Get a cell's bounding box
-    BoundingBox getCellBox(int rowIndex, int colIndex) const;
+    /// Get this grid's bounding box.
+    Box getBox() const;
 
-    /// Get a coordinate corresponding to an anchor point of a grid cell.
-    Point getPoint(int rowIndex, int colIndex, Anchor::Mode anchor = Anchor::Mode::TOP_LEFT) const;
+    /// Get this grid's row count.
+    int getRows() const;
 
-    /// Create a new grid in the cell at `rowIndex, colIndex` of this grid,
-    /// with size `rowCount`, `colCount`.
-    Grid createSubGrid(int rowIndex, int colIndex, int rowCount = 1, int colCount = 1) const;
+    /// Get this grid's column count.
+    int getCols() const;
 
-    /// Create a new grid from an inclusive range of cells within the current grid,
-    /// with size `rowCount`, `colCount`.
-    Grid createSubGrid(
-        int rowStartIndex, int rowEndIndex, int colStartIndex, int colEndIndex, int rowCount, int colCount) const;
+    /// Returns the cell at `rowIndex` and `colIndex` of this grid,
+    /// in the form of a new grid with 1 row and 1 column.
+    Grid getCell(int rowIndex, int colIndex) const;
+
+    /// Returns the cells from the row and column range in this grid,
+    /// in the form of a new grid with rows and columns equivalent to the constituent cells.
+    Grid getCells(int rowStartIndex, int colStartIndex, int rowEndIndex, int colEndIndex) const;
 };

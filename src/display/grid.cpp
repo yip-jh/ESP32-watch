@@ -16,14 +16,14 @@ int Grid::clampColCount(int colCount) {
 }
 
 int Grid::clampRowIndex(int rowIndex) const {
-    return std::clamp(rowIndex, 0, rows - 1);
+    return std::clamp(rowIndex, 0, std::max(0, rows - 1));
 }
 
 int Grid::clampColIndex(int colIndex) const {
-    return std::clamp(colIndex, 0, cols - 1);
+    return std::clamp(colIndex, 0, std::max(0, cols - 1));
 }
 
-int Grid::getDistributed(int items, int slots, int index) {
+int Grid::getDistributedAt(int items, int slots, int index) {
     // Reject invalid parameters
     if (items < 0 || slots <= 0 || index < 0 || index >= slots)
         return 0;
@@ -66,57 +66,65 @@ int Grid::getDistributed(int items, int slots, int index) {
     return out;
 }
 
+int Grid::getCellWidthAt(int index) const {
+    if (cols <= 0)
+        return 0;
+    const int totalWidth = std::max(0, box.getDimensions().w);
+    return getDistributedAt(totalWidth, cols, clampColIndex(index));
+}
+
+int Grid::getCellHeightAt(int index) const {
+    if (rows <= 0)
+        return 0;
+    const int totalHeight = std::max(0, box.getDimensions().h);
+    return getDistributedAt(totalHeight, rows, clampRowIndex(index));
+}
+
 // ======== PUBLIC METHODS ========
 
-Grid::Grid(BoundingBox box, int rowCount, int colCount) :
-    box {box},
-    rows {clampRowCount(rowCount)},
-    cols {clampColCount(colCount)} {}
-
-void Grid::setSize(int rowCount, int colCount) {
+Grid& Grid::setRows(int rowCount) {
     rows = clampRowCount(rowCount);
+    return *this;
+}
+
+Grid& Grid::setCols(int colCount) {
     cols = clampColCount(colCount);
+    return *this;
 }
 
-void Grid::setBoundingBox(BoundingBox boundingBox) {
-    box = boundingBox;
+Box Grid::getBox() const {
+    return box;
 }
 
-BoundingBox Grid::getCellBox(int rowIndex, int colIndex) const {
+int Grid::getRows() const {
+    return rows;
+}
+
+int Grid::getCols() const {
+    return cols;
+}
+
+Grid Grid::getCell(int rowIndex, int colIndex) const {
     rowIndex = clampRowIndex(rowIndex);
     colIndex = clampColIndex(colIndex);
-
-    const int totalWidth  = std::max(0, box.dimensions.w);
-    const int totalHeight = std::max(0, box.dimensions.h);
 
     int offsetX {0};
     for (int c {0}; c < colIndex; ++c)
-        offsetX += getDistributed(totalWidth, cols, c);
+        offsetX += getCellWidthAt(c);
 
     int offsetY {0};
     for (int r {0}; r < rowIndex; ++r)
-        offsetY += getDistributed(totalHeight, rows, r);
+        offsetY += getCellHeightAt(r);
 
-    return {
-        box.origin + Offset {offsetX, offsetY},
-        Dimensions {getDistributed(totalWidth, cols, colIndex), getDistributed(totalHeight, rows, rowIndex)},
+    const Box cellBox {
+        box.getOrigin() + Offset {offsetX, offsetY},
+        Dimensions {getCellWidthAt(colIndex), getCellHeightAt(rowIndex)},
     };
+
+    return Grid::from(cellBox);
 }
 
-Point Grid::getPoint(int rowIndex, int colIndex, Anchor::Mode anchor) const {
-    rowIndex = clampRowIndex(rowIndex);
-    colIndex = clampColIndex(colIndex);
-    return Anchor::fromBoundingBox(anchor, getCellBox(rowIndex, colIndex)).point;
-}
-
-Grid Grid::createSubGrid(int rowIndex, int colIndex, int rowCount, int colCount) const {
-    rowIndex = clampRowIndex(rowIndex);
-    colIndex = clampColIndex(colIndex);
-    return Grid {getCellBox(rowIndex, colIndex), rowCount, colCount};
-}
-
-Grid Grid::createSubGrid(
-    int rowStartIndex, int rowEndIndex, int colStartIndex, int colEndIndex, int rowCount, int colCount) const {
+Grid Grid::getCells(int rowStartIndex, int colStartIndex, int rowEndIndex, int colEndIndex) const {
     rowStartIndex = clampRowIndex(rowStartIndex);
     rowEndIndex   = clampRowIndex(rowEndIndex);
     colStartIndex = clampColIndex(colStartIndex);
@@ -127,13 +135,16 @@ Grid Grid::createSubGrid(
     if (colEndIndex < colStartIndex)
         std::swap(colStartIndex, colEndIndex);
 
-    const BoundingBox startCell = getCellBox(rowStartIndex, colStartIndex);
-    const BoundingBox endCell   = getCellBox(rowEndIndex, colEndIndex);
+    const Box startCell = getCell(rowStartIndex, colStartIndex).getBox();
+    const Box endCell   = getCell(rowEndIndex, colEndIndex).getBox();
 
     const Dimensions dimensions {
-        endCell.origin.x + endCell.dimensions.w - startCell.origin.x,
-        endCell.origin.y + endCell.dimensions.h - startCell.origin.y,
+        endCell.getOrigin().x + endCell.getDimensions().w - startCell.getOrigin().x,
+        endCell.getOrigin().y + endCell.getDimensions().h - startCell.getOrigin().y,
     };
 
-    return Grid {{startCell.origin, dimensions}, rowCount, colCount};
+    Grid cells = Grid::from(Box {startCell.getOrigin(), dimensions});
+    cells.setRows(rowEndIndex - rowStartIndex + 1);
+    cells.setCols(colEndIndex - colStartIndex + 1);
+    return cells;
 }
