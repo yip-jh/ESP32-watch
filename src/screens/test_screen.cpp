@@ -44,6 +44,14 @@ void TestScreen::draw() {
 // ======== PUBLIC METHODS ========
 
 Screen::Exit TestScreen::update() {
+    leftButton.updateFrom(buttonManager);
+    rightButton.updateFrom(buttonManager);
+
+    if (buttonManager.isClicked(config::ButtonName::LEFT) || leftButton.isRepeated())
+        Serial.println("left press");
+    else if (buttonManager.isClicked(config::ButtonName::RIGHT) || rightButton.isRepeated())
+        Serial.println("right press");
+
     draw();
     return Screen::Exit::NONE;
 }
