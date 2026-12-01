@@ -2,7 +2,7 @@
 
 #include "display/display.hpp"
 #include "display/palette.hpp"
-#include "display/fonts.hpp"
+#include "fonts/fonts.hpp"
 
 // ======== PRIVATE METHODS ========
 

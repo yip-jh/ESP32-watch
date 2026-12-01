@@ -1,12 +1,12 @@
 #include "programs/clock.hpp"
-#include "config.hpp"
+#include "other/config.hpp"
 
 #include "esp_sntp.h"
 
 #include <string_view>
 #include <time.h>
 
-#include "helpers.hpp"
+#include "other/helpers.hpp"
 
 // ======== HELPERS ========
 

@@ -1,5 +1,5 @@
-#include "button.hpp"
-#include "config.hpp"
+#include "button/button.hpp"
+#include "other/config.hpp"
 
 #include "Arduino.h"
 

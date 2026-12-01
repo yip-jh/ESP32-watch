@@ -1,6 +1,6 @@
-#include "display/grid.hpp"
+#include "data/grid.hpp"
 
-#include "config.hpp"
+#include "other/config.hpp"
 
 #include <algorithm>
 #include <utility>

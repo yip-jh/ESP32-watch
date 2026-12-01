@@ -1,5 +1,5 @@
 #include "programs/connection.hpp"
-#include "config.hpp"
+#include "other/config.hpp"
 
 #include <WiFi.h>
 

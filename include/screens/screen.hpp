@@ -1,5 +1,5 @@
 #pragma once
-#include "button.hpp"
+#include "button/button.hpp"
 #include "display/display.hpp"
 
 /// Interface for a screen.

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "button.hpp"
+#include "button/button.hpp"
 #include <Arduino.h>
 
 /// Monitors a button and converts its HOLDING state into repeated ticks.

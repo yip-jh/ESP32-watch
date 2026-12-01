@@ -1,5 +1,5 @@
 #include "programs/help.hpp"
-#include "registry.hpp"
+#include "programs/registry.hpp"
 
 // ======== PUBLIC METHODS ========
 

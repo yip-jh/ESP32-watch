@@ -1,4 +1,4 @@
-#include "registry.hpp"
+#include "programs/registry.hpp"
 #include "programs/program.hpp"
 
 #include <string_view>

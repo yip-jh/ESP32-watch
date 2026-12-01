@@ -1,8 +1,8 @@
 #include "display/display.hpp"
-#include "display/geometry.hpp"
-#include "display/fonts.hpp"
+#include "data/geometry.hpp"
+#include "fonts/fonts.hpp"
 
-#include "config.hpp"
+#include "other/config.hpp"
 
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>

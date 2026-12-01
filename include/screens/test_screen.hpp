@@ -1,7 +1,7 @@
 #pragma once
 #include "screens/screen.hpp"
-#include "repeater.hpp"
-#include "config.hpp"
+#include "button/repeater.hpp"
+#include "other/config.hpp"
 
 class TestScreen : public Screen {
 private:

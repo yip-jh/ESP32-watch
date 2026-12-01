@@ -1,6 +1,6 @@
 #include "screens/screen_manager.hpp"
 #include "screens/screen.hpp"
-#include "config.hpp"
+#include "other/config.hpp"
 
 /// ======== HELPERS ========
 

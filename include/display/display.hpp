@@ -1,6 +1,6 @@
 #pragma once
-#include "config.hpp"
-#include "display/geometry.hpp"
+#include "other/config.hpp"
+#include "data/geometry.hpp"
 
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>

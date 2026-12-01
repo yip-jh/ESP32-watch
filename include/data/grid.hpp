@@ -1,5 +1,5 @@
 #pragma once
-#include "display/geometry.hpp"
+#include "data/geometry.hpp"
 
 /// A grid defined by a bounding box and a row/column count.
 class Grid {

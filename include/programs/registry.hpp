@@ -1,5 +1,5 @@
 #pragma once
-#include "config.hpp"
+#include "other/config.hpp"
 #include "programs/help.hpp"
 #include "programs/program.hpp"
 
