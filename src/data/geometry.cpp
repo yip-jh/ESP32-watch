@@ -14,6 +14,11 @@ Box::Box(Point corner1, Point corner2) {
     dimensions = {std::abs(corner2.x - corner1.x), std::abs(corner2.y - corner1.y)};
 }
 
+Box::Box(Position position, Point point, Dimensions dims) {
+    setDimensions(dims);
+    move(position, point);
+}
+
 // ======== GETTERS / SETTERS ========
 
 Point Box::getOrigin() const {

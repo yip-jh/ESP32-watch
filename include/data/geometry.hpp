@@ -5,13 +5,9 @@ struct XY {
     int x;
     int y;
 
-    XY operator+(const XY& other) const {
-        return {x + other.x, y + other.y};
-    }
+    XY operator+(const XY& other) const { return {x + other.x, y + other.y}; }
 
-    XY operator-(const XY& other) const {
-        return {x - other.x, y - other.y};
-    }
+    XY operator-(const XY& other) const { return {x - other.x, y - other.y}; }
 
     XY& operator+=(const XY& other) {
         x += other.x;
@@ -25,9 +21,7 @@ struct XY {
         return *this;
     }
 
-    bool operator==(const XY& other) const {
-        return (x == other.x && y == other.y);
-    }
+    bool operator==(const XY& other) const { return (x == other.x && y == other.y); }
 };
 
 // A width-height pair
@@ -68,6 +62,10 @@ public:
 
     /// Constructor from two opposite corner points.
     Box(Point corner1, Point corner2);
+
+    /// Constructor from a position, point and dimensions.
+    /// Creates a box with `position` point at `point` and with the given dimensions.
+    Box(Position position, Point point, Dimensions dims);
 
     /// Get the bounding box's top-left origin point.
     Point getOrigin() const;
