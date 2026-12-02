@@ -9,6 +9,8 @@ struct XY {
 
     XY operator-(const XY& other) const { return {x - other.x, y - other.y}; }
 
+    XY operator*(float scalar) const { return {static_cast<int>(x * scalar), static_cast<int>(y * scalar)}; }
+
     XY& operator+=(const XY& other) {
         x += other.x;
         y += other.y;
