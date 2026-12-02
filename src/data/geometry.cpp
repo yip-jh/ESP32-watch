@@ -11,7 +11,7 @@ Box::Box(Point org, Dimensions dims) : origin {org} {
 
 Box::Box(Point corner1, Point corner2) {
     origin     = {std::min(corner1.x, corner2.x), std::min(corner1.y, corner2.y)};
-    dimensions = {std::abs(corner2.x - corner1.x), std::abs(corner2.y - corner1.y)};
+    dimensions = {std::abs(corner2.x - corner1.x + 1), std::abs(corner2.y - corner1.y + 1)};
 }
 
 Box::Box(Position position, Point point, Dimensions dims) {

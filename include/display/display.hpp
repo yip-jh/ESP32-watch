@@ -5,6 +5,7 @@
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>
 
+#include <bitset>
 #include <cstdint>
 #include <cstddef>
 #include <utility>
@@ -36,6 +37,17 @@ private:
     /// and the offset required when drawing custom fonts.
     /// The offset should be ADDED to the cursor.
     std::pair<Offset, Dimensions> getOffsetAndDimensions(const char* text);
+
+    static constexpr int tileSize     = config::TILE_SIZE;
+    static constexpr int tileColCount = (config::TFT_WIDTH + config::TILE_SIZE - 1) / config::TILE_SIZE;
+    static constexpr int tileRowCount = (config::TFT_HEIGHT + config::TILE_SIZE - 1) / config::TILE_SIZE;
+    static constexpr size_t tileCount = static_cast<size_t>(tileColCount * tileRowCount);
+
+    /// Array of bits tracking the dirty regions of the screen. Cleared on render().
+    /// Each bit corresponds to a square tile of pixels, from the top left, left to right.
+    std::bitset<tileCount> dirty {};
+
+    void markDirty(Box box);
 
 public:
     Display() : st7789(&SPI, config::TFT_CS, config::TFT_DC, config::TFT_RES) {}

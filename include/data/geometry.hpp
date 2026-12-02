@@ -33,6 +33,7 @@ struct WH {
 };
 
 using Offset     = XY;
+using Origin     = XY;
 using Point      = XY;
 using Margin     = XY;
 using Dimensions = WH;
@@ -62,7 +63,7 @@ public:
     /// Constructor from a top-left origin point and dimensions.
     Box(Point org, Dimensions dims);
 
-    /// Constructor from two opposite corner points.
+    /// Constructor from two opposite corner points (both inclusive).
     Box(Point corner1, Point corner2);
 
     /// Constructor from a position, point and dimensions.

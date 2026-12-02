@@ -30,6 +30,31 @@ std::pair<Offset, Dimensions> Display::getOffsetAndDimensions(const char* text) 
     return {{x, y}, {w, h}};
 }
 
+void Display::markDirty(Box box) {
+    const Origin origin   = box.getOrigin();
+    const Dimensions dims = box.getDimensions();
+
+    // Get on-screen area
+    const int x1 = std::max(0, origin.x);
+    const int y1 = std::max(0, origin.y);
+    const int x2 = std::min<int>(config::TFT_WIDTH, origin.x + dims.w);
+    const int y2 = std::min<int>(config::TFT_HEIGHT, origin.y + dims.h);
+
+    if (x2 <= x1 || y2 <= y1)
+        return;
+
+    // convert to tile indexes
+    const int tileX1 = x1 / tileSize;
+    const int tileY1 = y1 / tileSize;
+    const int tileX2 = (x2 - 1) / tileSize + 1; // inclusive
+    const int tileY2 = (y2 - 1) / tileSize + 1; // inclusive
+
+    // Mark bits
+    for (int row = tileY1; row < tileY2; ++row)
+        for (int col = tileX1; col < tileX2; ++col)
+            dirty.set(row * tileColCount + col);
+}
+
 // ======== PUBLIC METHODS ========
 
 void Display::init() {
@@ -56,8 +81,66 @@ void Display::init() {
 }
 
 void Display::render() {
-    if (canvas && canvas->getBuffer())
-        st7789.drawRGBBitmap(0, 0, canvas->getBuffer(), config::TFT_WIDTH, config::TFT_HEIGHT);
+    if (!canvas || !canvas->getBuffer()) {
+        dirty.reset();
+        return;
+    }
+
+    uint16_t* framebuffer = canvas->getBuffer();
+
+    // create written flag for conditional endWrite
+    bool written = false;
+
+    // for each tile row
+    for (int tileRow {0}; tileRow < tileRowCount; ++tileRow) {
+        // iterate columns to find runs of consecutive dirty tiles to flush at once
+        int tileCol {0};
+        while (tileCol < tileColCount) {
+            auto tileIsDirty = [&]() {
+                return dirty.test(tileRow * tileColCount + tileCol);
+            };
+
+            // skip clean tiles until dirty tile found (start of run), break if end of row
+            while ((tileCol < tileColCount) && !tileIsDirty())
+                ++tileCol;
+            if (tileCol == tileColCount)
+                break;
+            const int startTileCol = tileCol;
+
+            // skip dirty tiles until clean tile or end of row
+            while ((tileCol < tileColCount) && tileIsDirty())
+                ++tileCol;
+            const int endTileCol = tileCol; // exlusive
+
+            // start write
+            if (!written)
+                st7789.startWrite();
+
+            // set address window using combined origin and dimensions of this run's dirty tiles
+            const int x = startTileCol * tileSize;
+            const int y = tileRow * tileSize;
+            const int w = (endTileCol - startTileCol) * tileSize;
+            const int h = tileSize;
+
+            st7789.setAddrWindow(x, y, w, h);
+
+            // push the corresponding real pixels from the framebuffer, row by row
+            for (int pixelY {y}; pixelY < y + h; ++pixelY) {
+                const int startPixelIndex = pixelY * config::TFT_WIDTH + x;
+                st7789.writePixels(framebuffer + startPixelIndex, w);
+            }
+
+            written = true;
+        }
+    }
+
+    if (written) {
+        st7789.endWrite();
+        written = false;
+    }
+
+    // Clear dirty tiles after render
+    dirty.reset();
 }
 
 // ======== API ========
@@ -69,6 +152,10 @@ void Display::setBrightness(uint8_t brightness) {
 void Display::fillScreen(uint16_t color) {
     if (!gfx)
         return;
+    markDirty(Box {
+        Origin {0, 0},
+        Dimensions {config::TFT_WIDTH, config::TFT_HEIGHT},
+    });
     gfx->fillScreen(color);
 }
 
@@ -77,13 +164,15 @@ void Display::fillScreen(uint16_t color) {
 void Display::drawLine(Point p0, Point p1, Color color) {
     if (!gfx)
         return;
+    markDirty(Box {p0, p1});
     gfx->drawLine(p0.x, p0.y, p1.x, p1.y, color);
 }
 
 void Display::drawRect(Box box, Color color) {
     if (!gfx)
         return;
-    const Point origin          = box.getOrigin();
+    markDirty(box);
+    const Origin origin         = box.getOrigin();
     const Dimensions dimensions = box.getDimensions();
     gfx->drawRect(origin.x, origin.y, dimensions.w, dimensions.h, color);
 }
@@ -91,7 +180,8 @@ void Display::drawRect(Box box, Color color) {
 void Display::fillRect(Box box, Color color) {
     if (!gfx)
         return;
-    const Point origin          = box.getOrigin();
+    markDirty(box);
+    const Origin origin         = box.getOrigin();
     const Dimensions dimensions = box.getDimensions();
     gfx->fillRect(origin.x, origin.y, dimensions.w, dimensions.h, color);
 }
@@ -99,12 +189,22 @@ void Display::fillRect(Box box, Color color) {
 void Display::drawCircle(Point center, int radius, Color color) {
     if (!gfx || radius < 0)
         return;
+    markDirty(Box {
+        Position::CENTER,
+        center,
+        Dimensions {radius * 2 + 1, radius * 2 + 1},
+    });
     gfx->drawCircle(center.x, center.y, radius, color);
 }
 
 void Display::fillCircle(Point center, int radius, Color color) {
     if (!gfx || radius < 0)
         return;
+    markDirty(Box {
+        Position::CENTER,
+        center,
+        Dimensions {radius * 2 + 1, radius * 2 + 1},
+    });
     gfx->fillCircle(center.x, center.y, radius, color);
 }
 
@@ -122,7 +222,7 @@ Dimensions Display::getTextDimensions(const char* text, const uint8_t size) {
     return out;
 }
 
-void Display::print(const char* text, //
+void Display::print(const char* text,
                     const uint8_t size,
                     const Color color,
                     const Position position,
@@ -170,6 +270,7 @@ void Display::print(const ColoredText sections[],
     // Place the text's bounding box so its `position` point is at `point`
     Box textBox {Point {0, 0}, dims};
     textBox.move(position, point);
+    markDirty(textBox);
     const Point cursor = textBox.getOrigin() + offset;
     gfx->setCursor(cursor.x, cursor.y);
 
