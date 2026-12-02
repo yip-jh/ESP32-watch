@@ -9,8 +9,6 @@
 #include <cstddef>
 #include <utility>
 
-struct FontFamily;
-
 /// Multi-line text alignment
 enum class TextAlign {
     LEFT,
@@ -40,11 +38,8 @@ private:
     std::pair<Offset, Dimensions> getOffsetAndDimensions(const char* text);
 
 public:
-    Display() : st7789(&SPI, config::TFT_CS, config::TFT_DC, config::TFT_RES) {
-    }
-    ~Display() {
-        delete canvas;
-    }
+    Display() : st7789(&SPI, config::TFT_CS, config::TFT_DC, config::TFT_RES) {}
+    ~Display() { delete canvas; }
 
     /// Init backlight, SPI, screen and rotation, try framebuffer allocation. Must call before API methods
     void init();
@@ -78,12 +73,9 @@ public:
     /// Select the font used by print(), `nullptr` uses the built-in font.
     void setFont(const GFXfont* font);
 
-    /// Select a style from a font family (with bold and italic variants) for print().
-    void setFont(const FontFamily& font, bool bold = false, bool italic = false);
-
     /// Get the dimensions of a piece of text drawn at size `size`.
     /// Can be used before printing to check if the text meets certain spatial requirements.
-    Dimensions getDimensions(const char* text, const uint8_t size);
+    Dimensions getTextDimensions(const char* text, const uint8_t size);
 
     /// Print text at size `size` in color `color`.
     /// The text is printed with point `point` at position `position` of the text's bounding box.

@@ -110,12 +110,16 @@ void Display::fillCircle(Point center, int radius, Color color) {
 
 // ======== TEXT ========
 
-Dimensions Display::getDimensions(const char* text, const uint8_t size) {
+Dimensions Display::getTextDimensions(const char* text, const uint8_t size) {
     if (!gfx || !text)
         return {0, 0};
 
+    uint8_t backup = size;
+
     gfx->setTextSize(size);
-    return getOffsetAndDimensions(text).second;
+    Dimensions out = getOffsetAndDimensions(text).second;
+    gfx->setTextSize(backup);
+    return out;
 }
 
 void Display::print(const char* text, //
@@ -230,15 +234,4 @@ void Display::setFont(const GFXfont* font) {
     if (!gfx)
         return;
     gfx->setFont(font);
-}
-
-void Display::setFont(const FontFamily& font, bool bold, bool italic) {
-    if (bold && italic)
-        setFont(font.boldItalic);
-    else if (bold)
-        setFont(font.bold);
-    else if (italic)
-        setFont(font.italic);
-    else
-        setFont(font.normal);
 }
