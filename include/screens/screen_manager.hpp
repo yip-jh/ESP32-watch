@@ -1,13 +1,9 @@
 #pragma once
 
 #include "other/config.hpp"
-#include "display/display.hpp"
+#include "screens/screen.hpp"
 
 #include <array>
-
-class Screen;
-class Display;
-enum Screen::Request;
 
 /// Stores pointers to screens, added with `add()`.
 /// On `update()`, updates all screens, then

@@ -10,14 +10,14 @@ void ScreenManager::update() {
 
     // Update all screens
     for (size_t i {0}; i < screenCount; ++i)
-        requests.at(i) = screens.at(i)->update();
+        requests[i] = screens[i]->update();
 
     // Find next screen index
-    bool found = {false};
+    bool found {false};
     size_t nextScreenIndex {currentScreenIndex};
 
     // Current screen: check EXIT_LEFT and EXIT_RIGHT
-    const Screen::Request currentScreenRequest = requests.at(currentScreenIndex);
+    const Screen::Request currentScreenRequest = requests[currentScreenIndex];
     if (currentScreenRequest == Screen::Request::EXIT_LEFT)
         nextScreenIndex = (currentScreenIndex == 0) ? screenCount - 1 : currentScreenIndex - 1;
     else if (currentScreenRequest == Screen::Request::EXIT_RIGHT)
@@ -30,7 +30,7 @@ void ScreenManager::update() {
         for (size_t i {0}; i < screenCount; ++i) {
             if (i == currentScreenIndex)
                 continue;
-            if (requests.at(i) == Screen::Request::FORCE_CURRENT) {
+            if (requests[i] == Screen::Request::FORCE_CURRENT) {
                 nextScreenIndex = i;
                 found           = true;
                 break;
@@ -48,8 +48,8 @@ void ScreenManager::update() {
 
     // Draw overlays
     for (size_t i {0}; i < screenCount; ++i)
-        if (requests.at(i) == Screen::Request::OVERLAY)
-            screens.at(i)->draw();
+        if (i != currentScreenIndex && requests[i] == Screen::Request::OVERLAY)
+            screens[i]->draw();
 }
 
 bool ScreenManager::add(Screen& screen) {

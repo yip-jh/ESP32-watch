@@ -140,11 +140,8 @@ Dimensions Framebuffer::getTextDimensions(const char* text, const uint8_t size) 
     if (!gfx || !text)
         return {0, 0};
 
-    uint8_t backup = size;
-
     gfx->setTextSize(size);
     Dimensions out = getOffsetAndDimensions(text).second;
-    gfx->setTextSize(backup);
     return out;
 }
 
