@@ -60,7 +60,7 @@ public:
     void setBrightness(uint8_t brightness);
 
     /// Fills the entire screen with a color.
-    void fillScreen(uint16_t color);
+    void fillScreen(Color color);
 
     // ======== SHAPES ========
 

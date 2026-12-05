@@ -75,7 +75,7 @@ void Framebuffer::setBrightness(uint8_t brightness) {
     analogWrite(config::TFT_BLK, brightness);
 }
 
-void Framebuffer::fillScreen(uint16_t color) {
+void Framebuffer::fillScreen(Color color) {
     if (!gfx)
         return;
     markDirty(Box {

@@ -1,5 +1,6 @@
 #pragma once
 #include "data/geometry.hpp"
+#include "other/config.hpp"
 
 /// A grid defined by a bounding box and a row/column count.
 class Grid {
@@ -25,8 +26,13 @@ private:
 
 public:
     /// Creates a grid from a bounding box.
-    static Grid from(Box b) {
-        return Grid {b};
+    static Grid from(Box b) { return Grid {b}; }
+
+    static Grid fromScreen() {
+        return Grid::from(Box {
+            Origin {0, 0},
+            Dimensions {config::TFT_WIDTH, config::TFT_HEIGHT},
+        });
     }
 
     /// Set this grid's row count (clamped to a safe value). Returns this grid.
