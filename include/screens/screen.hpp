@@ -5,13 +5,16 @@
 /// On `update()`:
 /// - Retrieves and acts on button events from the ButtonManager.
 /// - Performs internal state logic.
-/// The ScreenManager will call `focus()` and `unfocus()` on screen transition.
+/// The ScreenManager will call `focus()` and `unfocus()` on screen transition,
+/// update screens and call `draw()` on necessary screens.
 class Screen {
 public:
-    enum class Exit {
-        LEFT,
+    enum class Request {
         NONE,
-        RIGHT,
+        EXIT_LEFT,
+        EXIT_RIGHT,
+        FORCE_CURRENT,
+        OVERLAY,
     };
 
 protected:
@@ -30,9 +33,13 @@ public:
         focused = true;
         onFocus();
     }
+
     virtual void unfocus() final {
         focused = false;
         onUnfocus();
     }
-    virtual Exit update() = 0;
+
+    virtual Request update() = 0;
+
+    virtual void draw() = 0;
 };

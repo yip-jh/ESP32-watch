@@ -1,11 +1,12 @@
 #pragma once
-#include "display/display.hpp"
+#include "display/framebuffer.hpp"
 #include "other/config.hpp"
 #include "other/oscillator.hpp"
 #include "other/pulser.hpp"
 
 class TestView {
-    Display& display;
+private:
+    Framebuffer& framebuffer;
 
     static constexpr int kWidth       = config::TFT_WIDTH;
     static constexpr int kHeight      = config::TFT_HEIGHT;
@@ -27,8 +28,8 @@ class TestView {
     int prevCircleCenterY {-1};
 
 public:
-    explicit TestView(Display& display) : display {display} {}
+    explicit TestView(Framebuffer& fb) : framebuffer {fb} {}
 
     void init();
-    void draw();
+    void update();
 };

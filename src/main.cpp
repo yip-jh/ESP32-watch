@@ -33,7 +33,7 @@ MediaController mediaController {Serial};
 
 // Display and screens
 Display display;
-TestScreen testScreen {buttonManager, display};
+TestScreen testScreen {buttonManager, display.getFramebuffer()};
 
 // ======== SETUP ========
 
@@ -80,6 +80,7 @@ void loop() {
     mediaController.update();
     buttonManager.update();
     screenManager.update();
+    display.render();
 
     // Update on interval gate
     const unsigned long now {millis()};

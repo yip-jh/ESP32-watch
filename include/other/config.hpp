@@ -84,9 +84,9 @@ namespace config {
     /// Width/height of tiles used to track dirty regions.
     inline constexpr int TILE_SIZE = 16;
 
-    /// Maximum chars in a single line of display-printed text in one Display::print() call
+    /// Maximum chars in a single line of framebuffer-printed text in one Framebuffer::print() call
     inline constexpr size_t MAX_PRINT_LINE_LENGTH = 255;
-    /// Maximum chars for the entire text (all lines) printed in one Display::print() call
+    /// Maximum chars for the entire text (all lines) printed in one Framebuffer::print() call
     inline constexpr size_t MAX_PRINT_TEXT_LENGTH = 255;
 
     inline constexpr uint16_t MAX_YEAR     = 2099;

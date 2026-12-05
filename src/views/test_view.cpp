@@ -14,12 +14,11 @@ void TestView::init() {
     prevCircleCenterX = -1;
     prevCircleCenterY = -1;
 
-    display.fillScreen(palette::black);
-    display.print("TEAR TEST", 1, palette::white, Position::TOP_LEFT, Point {6, 9});
-    display.render();
+    framebuffer.fillScreen(palette::black);
+    framebuffer.print("TEAR TEST", 1, palette::white, Position::TOP_LEFT, Point {6, 9});
 }
 
-void TestView::draw() {
+void TestView::update() {
     hBarY.update();
     vBarX.update();
     circleX.update();
@@ -33,22 +32,21 @@ void TestView::draw() {
     const bool blinkOn      = fastBlink.isHigh();
 
     if (prevHBarTop >= 0)
-        display.fillRect(Box {Point {0, prevHBarTop}, Dimensions {kWidth, kBarH}}, palette::black);
+        framebuffer.fillRect(Box {Point {0, prevHBarTop}, Dimensions {kWidth, kBarH}}, palette::black);
     if (prevVBarLeft >= 0)
-        display.fillRect(Box {Point {prevVBarLeft, kLabelHeight}, Dimensions {kBarW, kHeight - kLabelHeight}},
-                         palette::black);
+        framebuffer.fillRect(Box {Point {prevVBarLeft, kLabelHeight}, Dimensions {kBarW, kHeight - kLabelHeight}},
+                             palette::black);
     if (prevCircleCenterX >= 0)
-        display.fillCircle(Point {prevCircleCenterX, prevCircleCenterY}, kCircleR, palette::black);
+        framebuffer.fillCircle(Point {prevCircleCenterX, prevCircleCenterY}, kCircleR, palette::black);
 
-    display.fillRect(Box {Point {0, hBarTop}, Dimensions {kWidth, kBarH}}, palette::cyan);
-    display.fillRect(Box {Point {vBarLeft, kLabelHeight}, Dimensions {kBarW, kHeight - kLabelHeight}}, palette::red);
-    display.fillCircle(Point {circleCenterX, circleCenterY}, kCircleR, palette::green);
-    display.fillRect(Box {Point {170, 6}, Dimensions {64, 16}}, blinkOn ? palette::yellow : palette::black);
+    framebuffer.fillRect(Box {Point {0, hBarTop}, Dimensions {kWidth, kBarH}}, palette::cyan);
+    framebuffer.fillRect(Box {Point {vBarLeft, kLabelHeight}, Dimensions {kBarW, kHeight - kLabelHeight}},
+                         palette::red);
+    framebuffer.fillCircle(Point {circleCenterX, circleCenterY}, kCircleR, palette::green);
+    framebuffer.fillRect(Box {Point {170, 6}, Dimensions {64, 16}}, blinkOn ? palette::yellow : palette::black);
 
     prevHBarTop       = hBarTop;
     prevVBarLeft      = vBarLeft;
     prevCircleCenterX = circleCenterX;
     prevCircleCenterY = circleCenterY;
-
-    display.render();
 }

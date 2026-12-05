@@ -2,7 +2,6 @@
 #include "screens/screen.hpp"
 #include "views/test_view.hpp"
 #include "button/repeater.hpp"
-#include "other/config.hpp"
 
 class TestScreen : public Screen {
 private:
@@ -10,9 +9,12 @@ private:
     void onUnfocus() override {}
 
     TestView view;
+    bool init {false};
 
 public:
-    TestScreen(ButtonManager& bm, Display& d) : Screen(bm), view(d) {}
+    TestScreen(ButtonManager& bm, Framebuffer& fb) : Screen(bm), view(fb) {}
 
-    Exit update() override;
+    Request update() override;
+
+    void draw() override;
 };

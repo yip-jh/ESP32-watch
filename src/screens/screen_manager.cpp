@@ -2,29 +2,40 @@
 #include "screens/screen.hpp"
 #include "other/config.hpp"
 
-/// ======== HELPERS ========
-
-static size_t moveLeft(size_t current, size_t count) {
-    return (current == 0) ? count - 1 : current - 1;
-}
-
-static size_t moveRight(size_t current, size_t count) {
-    return (current + 1) % count;
-}
-
 // ======== PUBLIC METHODS ========
 
 void ScreenManager::update() {
     if (screenCount == 0)
         return;
 
-    const Screen::Exit exit = screens[currentScreenIndex]->update();
+    // Update all screens
+    for (size_t i {0}; i < screenCount; ++i)
+        requests.at(i) = screens.at(i)->update();
 
+    // Find next screen index
+    bool found = {false};
     size_t nextScreenIndex {currentScreenIndex};
-    if (exit == Screen::Exit::LEFT) {
-        nextScreenIndex = moveLeft(currentScreenIndex, screenCount);
-    } else if (exit == Screen::Exit::RIGHT) {
-        nextScreenIndex = moveRight(currentScreenIndex, screenCount);
+
+    // Current screen: check EXIT_LEFT and EXIT_RIGHT
+    const Screen::Request currentScreenRequest = requests.at(currentScreenIndex);
+    if (currentScreenRequest == Screen::Request::EXIT_LEFT)
+        nextScreenIndex = (currentScreenIndex == 0) ? screenCount - 1 : currentScreenIndex - 1;
+    else if (currentScreenRequest == Screen::Request::EXIT_RIGHT)
+        nextScreenIndex = (currentScreenIndex + 1) % screenCount;
+    else if (currentScreenRequest == Screen::Request::FORCE_CURRENT)
+        found = true;
+
+    // Other screens: check FORCE_CURRENT
+    if (!found) {
+        for (size_t i {0}; i < screenCount; ++i) {
+            if (i == currentScreenIndex)
+                continue;
+            if (requests.at(i) == Screen::Request::FORCE_CURRENT) {
+                nextScreenIndex = i;
+                found           = true;
+                break;
+            }
+        }
     }
 
     if (nextScreenIndex != currentScreenIndex) {
@@ -32,6 +43,13 @@ void ScreenManager::update() {
         currentScreenIndex = nextScreenIndex;
         screens[currentScreenIndex]->focus();
     }
+
+    screens[currentScreenIndex]->draw();
+
+    // Draw overlays
+    for (size_t i {0}; i < screenCount; ++i)
+        if (requests.at(i) == Screen::Request::OVERLAY)
+            screens.at(i)->draw();
 }
 
 bool ScreenManager::add(Screen& screen) {
