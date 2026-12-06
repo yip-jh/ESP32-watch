@@ -32,6 +32,8 @@ private:
     /// Get dimensions of text drawn at the current font and size
     /// and the offset required when drawing custom fonts.
     /// The offset should be ADDED to the cursor.
+    /// Dimensions can change based on the height of characters;
+    /// use top anchoring for consistency if positioning based on text dimensions.
     std::pair<Offset, Dimensions> getOffsetAndDimensions(const char* text);
 
     static constexpr int tileSize     = config::TILE_SIZE;

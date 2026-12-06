@@ -44,7 +44,8 @@ namespace config {
     inline constexpr size_t BUTTON_COUNT              = std::size(BUTTONS);
     inline constexpr bool BUTTON_ACTIVE_LOW           = true;
     inline constexpr unsigned long BUTTON_DEBOUNCE_MS = 20;
-    inline constexpr unsigned long BUTTON_HOLD_MS     = 1000;
+    inline constexpr unsigned long BUTTON_HOLD_MS     = 500;
+    inline constexpr unsigned long REPEAT_INTERVAL_MS = 100;
 
     // ======== SERIAL ========
     inline constexpr uint32_t SERIAL_BAUD = 115200;
