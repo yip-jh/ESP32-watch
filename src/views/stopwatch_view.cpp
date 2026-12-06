@@ -1,0 +1,147 @@
+#include "views/stopwatch_view.hpp"
+
+#include "display/palette.hpp"
+#include "fonts/fonts.hpp"
+#include "other/formatted.hpp"
+
+#include <algorithm>
+
+// ======== STATIC HELPERS ========
+
+static void
+printCell(Framebuffer& fb, const Grid& grid, int row, int col, const char* text, uint8_t size, Color color) {
+    fb.print(text,
+             size,
+             color,
+             Position::CENTER,
+             grid.getCell(row, col).getBox().pointAt(Position::CENTER),
+             TextAlign::CENTER);
+}
+
+static void
+printCellLeft(Framebuffer& fb, const Grid& grid, int row, int col, const char* text, uint8_t size, Color color) {
+    fb.print(text,
+             size,
+             color,
+             Position::TOP_LEFT,
+             grid.getCell(row, col).getBox().pointAt(Position::TOP_LEFT),
+             TextAlign::LEFT);
+}
+
+static void drawMsBar(Framebuffer& fb, const Box& timeBox, int ms) {
+    const Box track {Point {timeBox.getOrigin().x, timeBox.getOrigin().y + timeBox.getDimensions().h + 8},
+                     Dimensions {timeBox.getDimensions().w, 4}};
+    fb.fillRect(track, palette::grey);
+    const int fillW = track.getDimensions().w * ms / 1000;
+    if (fillW > 0)
+        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::white);
+}
+
+static void drawFooter(Framebuffer& fb, const Grid& grid, const StopwatchView::Info& info) {
+    // Top row = click/press action
+    // Bottom row = hold action
+    if (!info.entered) {
+        printCell(fb, grid, 0, 0, "< PREV", 1, palette::grey);
+        printCell(fb, grid, 0, 1, "ENTER", 1, palette::white);
+        printCell(fb, grid, 0, 2, "NEXT >", 1, palette::grey);
+        return;
+    }
+    printCell(fb, grid, 0, 0, info.running ? "STOP" : "START", 1, palette::white);
+    printCell(fb, grid, 0, 1, "EXIT", 1, palette::grey);
+    printCell(fb, grid, 0, 2, info.running ? "LAP" : "SCROLL", 1, palette::white);
+    printCell(fb, grid, 1, 0, "HOLD: RESET", 1, palette::grey);
+}
+
+// ======== PUBLIC METHODS ========
+
+void StopwatchView::init(const Info& info) {
+    fb.fillScreen(palette::black);
+    printCell(fb, titleGrid, 0, 0, "STOPWATCH", 1, palette::grey);
+
+    prevHour     = -1;
+    prevMinutes  = -1;
+    prevSeconds  = -1;
+    prevMs       = -1;
+    prevLapCount = -1;
+    prevExcluded = -1;
+    prevEntered  = !info.entered;
+    prevRunning  = !info.running;
+    prevCapped   = !info.capped;
+
+    update(info);
+}
+
+void StopwatchView::update(const Info& info) {
+    const Formatted<32> time {"%02u:%02u:%02u.%03u",
+                              static_cast<unsigned>(info.time.h),
+                              static_cast<unsigned>(info.time.m),
+                              static_cast<unsigned>(info.time.s),
+                              static_cast<unsigned>(info.time.ms)};
+
+    const bool timeChanged = ((int)info.time.h != prevHour) || ((int)info.time.m != prevMinutes) ||
+                             ((int)info.time.s != prevSeconds) || ((int)info.time.ms != prevMs) ||
+                             (info.capped != prevCapped);
+    const bool lapsChanged =
+        timeChanged || ((int)info.lapCount != prevLapCount) || ((int)info.excluded != prevExcluded);
+    const bool footerChanged = (info.entered != prevEntered) || (info.running != prevRunning);
+
+    if (timeChanged) {
+        fb.fillRect(timeGrid.getBox(), palette::black);
+        fb.setFont(font::obel_7pt::bold);
+        const Dimensions ref = fb.getTextDimensions("00:00:00.000", 2);
+        const Point anchor   = timeGrid.getBox().pointAt(Position::CENTER) - Offset {ref.w / 2, ref.h / 2};
+        fb.print(time.string(),
+                 2,
+                 info.capped ? palette::grey : palette::white,
+                 Position::TOP_LEFT,
+                 anchor,
+                 TextAlign::LEFT);
+        fb.setFont(nullptr);
+        drawMsBar(fb, timeGrid.getBox(), info.time.ms);
+    }
+
+    if (lapsChanged && info.laps) {
+        fb.fillRect(lapsGrid.getBox(), palette::black);
+
+        const size_t lapCount     = std::min(info.lapCount, info.laps->size());
+        const size_t excluded     = std::min(info.excluded, lapCount);
+        const size_t lapsOnScreen = (lapCount <= lapSlots)                 ? lapCount
+                                    : (lapCount % 2 == 1 && excluded == 0) ? lapSlots - 1
+                                                                           : lapSlots;
+
+        const size_t start = (lapCount <= lapsOnScreen) ? 0 : lapCount - lapsOnScreen - excluded;
+        const size_t end   = lapCount - excluded; ///< Exclusive
+
+        for (size_t i = start, screenIndex = 0; i < end; ++i, ++screenIndex) {
+            const Duration lapDuration {(*info.laps)[i].duration};
+            const Formatted<32> lap {"%02u %02u:%02u:%02u.%03u",
+                                     static_cast<unsigned>((*info.laps)[i].number),
+                                     static_cast<unsigned>(lapDuration.h),
+                                     static_cast<unsigned>(lapDuration.m),
+                                     static_cast<unsigned>(lapDuration.s),
+                                     static_cast<unsigned>(lapDuration.ms)};
+            printCellLeft(fb,
+                          lapsGrid,
+                          static_cast<int>(screenIndex / 2),
+                          static_cast<int>(screenIndex % 2),
+                          lap.string(),
+                          1,
+                          palette::grey);
+        }
+    }
+
+    if (footerChanged) {
+        fb.fillRect(footerGrid.getBox(), palette::black);
+        drawFooter(fb, footerGrid, info);
+    }
+
+    prevHour     = info.time.h;
+    prevMinutes  = info.time.m;
+    prevSeconds  = info.time.s;
+    prevMs       = info.time.ms;
+    prevLapCount = (int)info.lapCount;
+    prevExcluded = (int)info.excluded;
+    prevEntered  = info.entered;
+    prevRunning  = info.running;
+    prevCapped   = info.capped;
+}

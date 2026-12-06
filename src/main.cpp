@@ -9,6 +9,7 @@
 #include "display/display.hpp"
 #include "screens/screen_manager.hpp"
 #include "screens/clock_screen.hpp"
+#include "screens/stopwatch_screen.hpp"
 
 #include <Arduino.h>
 
@@ -34,6 +35,7 @@ MediaController mediaController {Serial};
 // Display and screens
 Display display;
 ClockScreen clockScreen {buttonManager, display.getFramebuffer(), myClock};
+StopwatchScreen stopwatchScreen {buttonManager, display.getFramebuffer(), stopwatch};
 
 // ======== SETUP ========
 
@@ -66,6 +68,7 @@ void setup() {
     };
 
     registerScreen("clockScreen", clockScreen);
+    registerScreen("stopwatchScreen", stopwatchScreen);
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
