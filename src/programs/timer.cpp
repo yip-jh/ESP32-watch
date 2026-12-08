@@ -134,9 +134,6 @@ void Timer::press() {
 }
 
 bool Timer::start() {
-    if (state == State::RESET && remainingMs == 0)
-        return false; // If start duration is 0
-
     if (state == State::RESET || state == State::PAUSED) {
         referenceMillis = millis();
         state           = State::RUNNING;
