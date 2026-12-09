@@ -123,7 +123,6 @@ void Clock::cancelSync() {
     if (!syncing)
         return;
     syncing = false;
-    connection.finish(this);
     stream.println("[CLOCK] Sync cancelled");
 }
 
