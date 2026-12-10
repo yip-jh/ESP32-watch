@@ -80,6 +80,11 @@ namespace config {
     // ======== LOOP ========
     inline constexpr unsigned long UPDATE_INTERVAL_MS = 100;
 
+    // ======== POWER ========
+
+    /// Time without button input before turning the screen off and entering light sleep
+    inline constexpr unsigned long IDLE_SLEEP_MS = 60 * 1000;
+
     // ======== DISPLAY ========
 
     /// Width/height of tiles used to track dirty regions.

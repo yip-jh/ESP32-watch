@@ -85,7 +85,19 @@ void ButtonManager::init() {
 }
 
 void ButtonManager::update() {
-    for (size_t i = 0; i < config::BUTTON_COUNT; ++i) updateButton(buttons[i]);
+    for (size_t i = 0; i < config::BUTTON_COUNT; ++i) {
+        updateButton(buttons[i]);
+        if (buttons[i].state != Button::State::NOT_PRESSING)
+            setLastActivity();
+    }
+}
+
+unsigned long ButtonManager::getLastActivity() const {
+    return lastActivity;
+}
+
+void ButtonManager::setLastActivity() {
+    lastActivity = millis();
 }
 
 bool ButtonManager::isPressed(config::ButtonName name) const {

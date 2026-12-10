@@ -8,10 +8,12 @@
 
 void MediaController::begin() {
     keyboard.begin();
+    active = true;
 }
 
 void MediaController::end() {
     keyboard.end();
+    active    = false;
     connected = false;
 }
 
@@ -108,4 +110,8 @@ void MediaController::softer() {
 
 bool MediaController::isConnected() const {
     return connected;
+}
+
+bool MediaController::isActive() const {
+    return active || connected;
 }

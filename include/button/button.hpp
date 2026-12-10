@@ -47,6 +47,7 @@ struct Button {
 class ButtonManager {
 private:
     std::array<Button, config::BUTTON_COUNT> buttons;
+    unsigned long lastActivity {0}; ///< Time of the last button event, for idle detection
 
     Button::State getState(config::ButtonName name) const;
     Button::Event getEvent(config::ButtonName name) const;
@@ -54,6 +55,12 @@ private:
 public:
     void init();
     void update();
+
+    /// Time of the last button event (press, click, hold or release).
+    unsigned long getLastActivity() const;
+
+    /// Set the time of last button activity
+    void setLastActivity();
 
     bool isPressed(config::ButtonName name) const;
     bool isClicked(config::ButtonName name) const;

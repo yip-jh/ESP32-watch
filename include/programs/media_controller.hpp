@@ -13,6 +13,7 @@
 class MediaController : public Program {
 private:
     HijelHID_BLEKeyboard keyboard;
+    bool active {false}; ///< True if begin() was called and end() not yet called, regardless of connection state
     bool connected {false};
 
 public:
@@ -38,8 +39,8 @@ public:
                "media help    | View full usage";
     }
 
-    void begin();  ///< Start BLE advertising (keyboard.begin())
-    void end();    ///< Stop BLE advertising (keyboard.end())
+    void begin();  ///< Start BLE advertising
+    void end();    ///< Stop BLE advertising
     void update(); ///< Update BLE connection state
     void handle(size_t argc, const ArgArray& argv) override;
 
@@ -52,4 +53,5 @@ public:
     void softer();  ///< Send volume down command if connected
 
     bool isConnected() const;
+    bool isActive() const; ///< True if the device is advertising or connected
 };
