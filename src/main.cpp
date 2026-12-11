@@ -12,11 +12,11 @@
 #include "screens/stopwatch_screen.hpp"
 #include "screens/timer_screen.hpp"
 #include "screens/media_screen.hpp"
+#include "screens/settings_screen.hpp"
 #include "other/config.hpp"
+#include "other/sleep.hpp"
 
 #include <Arduino.h>
-#include "driver/gpio.h"
-#include "esp_sleep.h"
 
 #include <cstddef>
 
@@ -43,40 +43,7 @@ ClockScreen clockScreen {buttonManager, display.getFramebuffer(), myClock};
 StopwatchScreen stopwatchScreen {buttonManager, display.getFramebuffer(), stopwatch};
 TimerScreen timerScreen {buttonManager, display.getFramebuffer(), timer};
 MediaScreen mediaScreen {buttonManager, display.getFramebuffer(), mediaController};
-
-// ======== HELPERS ========
-
-/// Try to sleep after a period of time with no button activity.
-/// Fails if a button is currently pressed/held, BLE is active, or WiFi is connecting/connected.
-static void trySleep() {
-    // Media/wifi connecting/connected check
-    if (mediaController.isActive() || wifi.getState() != WiFiConnection::State::NOT_CONNECTED)
-        return;
-
-    // Turn off display
-    display.getFramebuffer().setBrightness(0);
-
-    // Set up button wake
-    for (size_t i {0}; i < config::BUTTON_COUNT; ++i)
-        gpio_wakeup_enable(static_cast<gpio_num_t>(config::BUTTONS[i].pin),
-                           config::BUTTON_ACTIVE_LOW ? GPIO_INTR_LOW_LEVEL : GPIO_INTR_HIGH_LEVEL);
-    esp_sleep_enable_gpio_wakeup();
-
-    // Sleep until wakeup
-    esp_light_sleep_start();
-
-    // Disable button wake
-    for (size_t i {0}; i < config::BUTTON_COUNT; ++i)
-        gpio_wakeup_disable(static_cast<gpio_num_t>(config::BUTTONS[i].pin));
-    esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_GPIO);
-
-    // gpio_wakeup_enable() changes interrupt type to wakeup level, restore edge interrupts for normal use
-    for (size_t i {0}; i < config::BUTTON_COUNT; ++i)
-        gpio_set_intr_type(static_cast<gpio_num_t>(config::BUTTONS[i].pin), GPIO_INTR_ANYEDGE);
-
-    buttonManager.setLastActivity();
-    display.getFramebuffer().setBrightness(config::TFT_BLK_DEFAULT_LEVEL);
-}
+SettingsScreen settingsScreen {buttonManager, display};
 
 // ======== SETUP ========
 
@@ -112,6 +79,7 @@ void setup() {
     registerScreen("stopwatchScreen", stopwatchScreen);
     registerScreen("timerScreen", timerScreen);
     registerScreen("mediaScreen", mediaScreen);
+    registerScreen("settingsScreen", settingsScreen);
 
     // Print the first shell prompt
     Serial.print(config::SHELL_PROMPT);
@@ -157,6 +125,9 @@ void loop() {
         } break;
     }
 
-    if (millis() - buttonManager.getLastActivity() >= config::IDLE_SLEEP_MS)
-        trySleep();
+    // Light sleep if idle unless always-on is enabled, media is active, or WiFi is not idle
+    const bool idle = millis() - buttonManager.getLastActivity() >= config::IDLE_SLEEP_MS;
+    if (idle && !settingsScreen.isAlwaysOn() && !mediaController.isActive() &&
+        wifi.getState() == WiFiConnection::State::NOT_CONNECTED)
+        Sleep::light(display, buttonManager);
 }

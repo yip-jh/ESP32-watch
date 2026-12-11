@@ -5,7 +5,6 @@
 #include "other/config.hpp"
 
 #include <Adafruit_GFX.h>
-#include <Arduino.h>
 
 #include <cstdint>
 #include <cstddef>
@@ -70,10 +69,6 @@ void Framebuffer::init(Adafruit_GFX* directTarget) {
 }
 
 // ======== API ========
-
-void Framebuffer::setBrightness(uint8_t brightness) {
-    analogWrite(config::TFT_BLK, brightness);
-}
 
 void Framebuffer::fillScreen(Color color) {
     if (!gfx)

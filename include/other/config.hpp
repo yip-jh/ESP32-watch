@@ -29,6 +29,7 @@ namespace config {
         RIGHT,
     };
 
+    /// Warning: Button pins must be RTC pins for them to wake the chip from deep sleep
     struct ButtonConfig {
         ButtonName name;
         uint8_t pin;

@@ -5,11 +5,15 @@
 #include <Adafruit_ST7789.h>
 #include <Adafruit_GFX.h>
 #include <Arduino.h>
+#include "driver/gpio.h"
 
 void Display::init() {
+    // Deep sleep holds backlight pin low, disable hold to regain control of the pin
+    gpio_hold_dis(static_cast<gpio_num_t>(config::TFT_BLK));
+
     // Init backlight
     pinMode(config::TFT_BLK, OUTPUT);
-    analogWrite(config::TFT_BLK, config::TFT_BLK_DEFAULT_LEVEL);
+    setBrightness(config::TFT_BLK_DEFAULT_LEVEL);
 
     // Init SPI
     SPI.begin(config::TFT_SCL, -1, config::TFT_SDA, config::TFT_CS);
@@ -20,6 +24,15 @@ void Display::init() {
 
     // Init framebuffer (falls back to direct TFT writes if allocation fails)
     framebuffer.init(&st7789);
+}
+
+void Display::setBrightness(uint8_t brightness) {
+    this->brightness = brightness;
+    analogWrite(config::TFT_BLK, brightness);
+}
+
+uint8_t Display::getBrightness() const {
+    return brightness;
 }
 
 void Display::render() {

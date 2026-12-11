@@ -82,6 +82,10 @@ void ButtonManager::init() {
         // Set up interrupts
         attachInterruptArg(digitalPinToInterrupt(config::BUTTONS[i].pin), onChange, (void*)&buttons[i], CHANGE);
     }
+
+    // Without this, idle fires immediately after deep sleep
+    // because millis() continues during deep sleep
+    setLastActivity();
 }
 
 void ButtonManager::update() {
