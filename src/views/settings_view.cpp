@@ -26,7 +26,7 @@ static void drawBrightnessBar(Framebuffer& fb, const Box& cellBox, uint8_t brigh
     fb.fillRect(track, palette::grey);
     const int fillW = track.getDimensions().w * brightness / 255;
     if (fillW > 0)
-        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::white);
+        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::orangered);
 }
 
 static void drawFooter(Framebuffer& fb, const Grid& grid, const SettingsView::Info& info) {
@@ -49,7 +49,7 @@ static void drawFooter(Framebuffer& fb, const Grid& grid, const SettingsView::In
 
 void SettingsView::init(const Info& info) {
     fb.fillScreen(palette::black);
-    printCell(fb, titleGrid, 0, 0, "SETTINGS", 1, palette::grey);
+    printCell(fb, titleGrid, 0, 0, "SETTINGS", 1, palette::orangered);
 
     fieldValue.reset();
     adjustingValue.reset();
@@ -85,7 +85,7 @@ void SettingsView::update(const Info& info) {
                   0,
                   info.alwaysOn ? "enabled" : "disabled",
                   1,
-                  info.alwaysOn ? palette::white : palette::grey);
+                  info.alwaysOn ? palette::orangered : palette::grey);
     }
 
     if (highlightChanged) {

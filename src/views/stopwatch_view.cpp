@@ -34,7 +34,7 @@ static void drawMsBar(Framebuffer& fb, const Box& timeBox, int ms) {
     fb.fillRect(track, palette::grey);
     const int fillW = track.getDimensions().w * ms / 1000;
     if (fillW > 0)
-        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::white);
+        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::orangered);
 }
 
 static void drawFooter(Framebuffer& fb, const Grid& grid, const StopwatchView::Info& info) {
@@ -56,7 +56,7 @@ static void drawFooter(Framebuffer& fb, const Grid& grid, const StopwatchView::I
 
 void StopwatchView::init(const Info& info) {
     fb.fillScreen(palette::black);
-    printCell(fb, titleGrid, 0, 0, "STOPWATCH", 1, palette::grey);
+    printCell(fb, titleGrid, 0, 0, "STOPWATCH", 1, palette::orangered);
 
     hourValue.reset();
     minutesValue.reset();

@@ -38,7 +38,7 @@ static void drawProgressBar(Framebuffer& fb, const Box& timeBox, int remainingMs
     if (totalMs > 0) {
         const int fillW = std::min(track.getDimensions().w, track.getDimensions().w * remainingMs / totalMs);
         if (fillW > 0)
-            fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::white);
+            fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::orangered);
     }
 }
 
@@ -71,7 +71,7 @@ static void drawFooter(Framebuffer& fb, const Grid& grid, const TimerView::Info&
 
 void TimerView::init(const Info& info) {
     fb.fillScreen(palette::black);
-    printCell(fb, titleGrid, 0, 0, "TIMER", 1, palette::grey);
+    printCell(fb, titleGrid, 0, 0, "TIMER", 1, palette::orangered);
 
     hourValue.reset();
     minutesValue.reset();

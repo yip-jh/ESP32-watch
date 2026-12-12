@@ -49,7 +49,7 @@ static void drawSpectrum(Framebuffer& fb,
             h = maxH;
         if (h > 0) {
             const int x = startX + static_cast<int>(i) * (spectrumBarW + spectrumGap);
-            fb.fillRect(Box {Point {x, baseY - spectrumBaselineH - h}, Dimensions {spectrumBarW, h}}, palette::white);
+            fb.fillRect(Box {Point {x, baseY - spectrumBaselineH - h}, Dimensions {spectrumBarW, h}}, palette::orangered);
         }
     }
 }
@@ -96,7 +96,7 @@ static void drawFooter(Framebuffer& fb, const Grid& grid, const MediaView::Info&
 
 void MediaView::init(const Info& info) {
     fb.fillScreen(palette::black);
-    printCell(fb, titleGrid, 0, 0, "MEDIA", 1, palette::grey);
+    printCell(fb, titleGrid, 0, 0, "MEDIA", 1, palette::orangered);
 
     modeValue.reset();
     connectedValue.reset();
@@ -115,7 +115,7 @@ void MediaView::update(const Info& info) {
     if (begunValue.changed()) {
         fb.fillRect(pairingGrid.getBox(), palette::black);
         if (info.begun)
-            printCell(fb, pairingGrid, 0, 0, "PAIRING", 1, palette::grey);
+            printCell(fb, pairingGrid, 0, 0, "PAIRING", 1, palette::orangered);
     }
 
     if (connectedValue.changed()) {

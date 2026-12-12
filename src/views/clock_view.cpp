@@ -28,7 +28,7 @@ static void drawSecondsBar(Framebuffer& fb, const Box& timeBox, int seconds) {
     fb.fillRect(track, palette::grey);
     const int fillW = track.getDimensions().w * seconds / 60;
     if (fillW > 0)
-        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::white);
+        fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::orangered);
 }
 
 static void drawFooter(Framebuffer& fb, const Grid& grid, const ClockView::Info& info) {
@@ -153,7 +153,7 @@ void ClockView::update(const Info& info) {
                       1,
                       fieldColor(info.adjusting, info.field, Field::USE_24HR));
         else if (info.syncing)
-            printCell(fb, modeGrid, 0, 0, "SYNCING", 1, palette::grey);
+            printCell(fb, modeGrid, 0, 0, "SYNCING", 1, palette::orangered);
     }
 
     if (footerChanged) {
