@@ -3,6 +3,7 @@
 #include "data/grid.hpp"
 #include "other/config.hpp"
 #include "other/oscillator.hpp"
+#include "other/state_value.hpp"
 
 #include <array>
 
@@ -63,7 +64,7 @@ private:
 
     std::array<Oscillator<float>, barCount> oscillators; ///< One sine oscillator per spectrum bar
 
-    int prevMode {-1};
-    bool prevConnected {false};
-    bool prevBegun {false};
+    StateValue<int> modeValue;
+    StateValue<bool> connectedValue;
+    StateValue<bool> begunValue;
 };

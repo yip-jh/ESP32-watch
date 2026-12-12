@@ -51,27 +51,32 @@ void SettingsView::init(const Info& info) {
     fb.fillScreen(palette::black);
     printCell(fb, titleGrid, 0, 0, "SETTINGS", 1, palette::grey);
 
-    prevField      = -1;
-    prevAdjusting  = !info.adjusting;
-    prevBrightness = -1;
-    prevAlwaysOn   = !info.alwaysOn;
+    fieldValue.reset();
+    adjustingValue.reset();
+    brightnessValue.reset();
+    alwaysOnValue.reset();
 
     update(info);
 }
 
 void SettingsView::update(const Info& info) {
-    const bool highlightChanged  = (info.adjusting != prevAdjusting) || ((int)info.field != prevField);
-    const bool brightnessChanged = ((int)info.brightness != prevBrightness) || highlightChanged;
-    const bool alwaysOnChanged   = (info.alwaysOn != prevAlwaysOn) || highlightChanged;
-    const bool footerChanged     = (info.adjusting != prevAdjusting) || ((int)info.field != prevField);
+    adjustingValue.update(info.adjusting);
+    fieldValue.update(static_cast<int>(info.field));
+    brightnessValue.update(static_cast<int>(info.brightness));
+    alwaysOnValue.update(info.alwaysOn);
 
-    if (brightnessChanged) {
+    const bool highlightChanged = adjustingValue.changed() || fieldValue.changed();
+    const bool brightnessRedraw = brightnessValue.changed() || highlightChanged;
+    const bool alwaysOnRedraw   = alwaysOnValue.changed() || highlightChanged;
+    const bool footerChanged    = adjustingValue.changed() || fieldValue.changed();
+
+    if (brightnessRedraw) {
         fb.fillRect(brightnessGrid.getBox(), palette::black);
         printCell(fb, brightnessGrid, 0, 0, "brightness", 1, fieldColor(info.adjusting, info.field, Field::BRIGHTNESS));
         drawBrightnessBar(fb, brightnessGrid.getCell(1, 0).getBox(), info.brightness);
     }
 
-    if (alwaysOnChanged) {
+    if (alwaysOnRedraw) {
         fb.fillRect(alwaysOnGrid.getBox(), palette::black);
         printCell(fb, alwaysOnGrid, 0, 0, "always on", 1, fieldColor(info.adjusting, info.field, Field::ALWAYS_ON));
         printCell(fb,
@@ -94,9 +99,4 @@ void SettingsView::update(const Info& info) {
         fb.fillRect(footerGrid.getBox(), palette::black);
         drawFooter(fb, footerGrid, info);
     }
-
-    prevField      = (int)info.field;
-    prevAdjusting  = info.adjusting;
-    prevBrightness = (int)info.brightness;
-    prevAlwaysOn   = info.alwaysOn;
 }

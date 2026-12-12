@@ -2,6 +2,7 @@
 #include "display/framebuffer.hpp"
 #include "data/grid.hpp"
 #include "other/config.hpp"
+#include "other/state_value.hpp"
 
 #include <cstdint>
 
@@ -39,8 +40,8 @@ private:
     Grid shutdownGrid;
     Grid footerGrid;
 
-    int prevField {-1};
-    bool prevAdjusting {false};
-    int prevBrightness {-1};
-    bool prevAlwaysOn {false};
+    StateValue<int> fieldValue;
+    StateValue<bool> adjustingValue;
+    StateValue<int> brightnessValue;
+    StateValue<bool> alwaysOnValue;
 };

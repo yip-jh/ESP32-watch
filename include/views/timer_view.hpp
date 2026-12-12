@@ -4,6 +4,7 @@
 #include "data/duration.hpp"
 #include "programs/timer.hpp"
 #include "other/config.hpp"
+#include "other/state_value.hpp"
 
 class TimerView {
 private:
@@ -13,18 +14,18 @@ private:
     Grid doneGrid;
     Grid footerGrid;
 
-    int prevHour {-1};
-    int prevMinutes {-1};
-    int prevSeconds {-1};
-    int prevMs {-1};
-    int prevRemainingMs {-1};
-    int prevStartMs {-1};
-    int prevField {-1};
-    bool prevEntered {false};
-    bool prevSetting {false};
-    bool prevRunning {false};
-    bool prevEnded {false};
-    bool prevBlinkOn {false};
+    StateValue<int> hourValue;
+    StateValue<int> minutesValue;
+    StateValue<int> secondsValue;
+    StateValue<int> msValue;
+    StateValue<int> remainingMsValue;
+    StateValue<int> startMsValue;
+    StateValue<int> fieldValue;
+    StateValue<bool> enteredValue;
+    StateValue<bool> settingValue;
+    StateValue<bool> runningValue;
+    StateValue<bool> endedValue;
+    StateValue<bool> blinkOnValue;
 
 public:
     enum class Field {

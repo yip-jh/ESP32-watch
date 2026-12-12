@@ -54,17 +54,17 @@ static void drawFooter(Framebuffer& fb, const Grid& grid, const ClockView::Info&
 void ClockView::init(const Info& info) {
     fb.fillScreen(palette::black);
 
-    prevHour24    = -1;
-    prevMinutes   = -1;
-    prevSeconds   = -1;
-    prevMonthDay  = -1;
-    prevMonth     = -1;
-    prevYear      = -1;
-    prevField     = -1;
-    prevAdjusting = !info.adjusting;
-    prevUse24hr   = !info.use24hr;
-    prevIsAm      = !info.time.isAm;
-    prevSyncing   = !info.syncing;
+    hour24Value.reset();
+    minutesValue.reset();
+    secondsValue.reset();
+    monthDayValue.reset();
+    monthValue.reset();
+    yearValue.reset();
+    fieldValue.reset();
+    adjustingValue.reset();
+    use24hrValue.reset();
+    isAmValue.reset();
+    syncingValue.reset();
 
     update(info);
 }
@@ -78,15 +78,25 @@ void ClockView::update(const Info& info) {
     const Formatted<8> monthDay {"%02d", info.time.monthDay};
     const Formatted<8> year {"%04d", info.time.year};
 
-    const bool highlightChanged = (info.adjusting != prevAdjusting) || ((int)info.field != prevField);
-    const bool dateChanged =
-        (info.time.monthDay != prevMonthDay) || (info.time.month != prevMonth) || (info.time.year != prevYear);
-    const bool timeChanged   = (info.time.hour24 != prevHour24) || (info.time.minutes != prevMinutes) ||
-                               (info.use24hr != prevUse24hr) || highlightChanged;
-    const bool secondChanged = (info.time.seconds != prevSeconds) || highlightChanged;
-    const bool ampmChanged   = (info.use24hr != prevUse24hr) || (info.time.isAm != prevIsAm);
-    const bool modeChanged   = highlightChanged || (info.syncing != prevSyncing) || (info.use24hr != prevUse24hr);
-    const bool footerChanged = (info.adjusting != prevAdjusting) || (info.syncing != prevSyncing);
+    hour24Value.update(info.time.hour24);
+    minutesValue.update(info.time.minutes);
+    secondsValue.update(info.time.seconds);
+    monthDayValue.update(info.time.monthDay);
+    monthValue.update(info.time.month);
+    yearValue.update(info.time.year);
+    fieldValue.update(static_cast<int>(info.field));
+    adjustingValue.update(info.adjusting);
+    use24hrValue.update(info.use24hr);
+    isAmValue.update(info.time.isAm);
+    syncingValue.update(info.syncing);
+
+    const bool highlightChanged = adjustingValue.changed() || fieldValue.changed();
+    const bool dateChanged      = monthDayValue.changed() || monthValue.changed() || yearValue.changed();
+    const bool timeChanged      = hour24Value.changed() || minutesValue.changed() || use24hrValue.changed() || highlightChanged;
+    const bool secondChanged    = secondsValue.changed() || highlightChanged;
+    const bool ampmChanged      = use24hrValue.changed() || isAmValue.changed();
+    const bool modeChanged      = highlightChanged || syncingValue.changed() || use24hrValue.changed();
+    const bool footerChanged    = adjustingValue.changed() || syncingValue.changed();
 
     if (dateChanged || highlightChanged) {
         fb.fillRect(dateGrid.getBox(), palette::black);
@@ -150,16 +160,4 @@ void ClockView::update(const Info& info) {
         fb.fillRect(footerGrid.getBox(), palette::black);
         drawFooter(fb, footerGrid, info);
     }
-
-    prevHour24    = info.time.hour24;
-    prevMinutes   = info.time.minutes;
-    prevSeconds   = info.time.seconds;
-    prevMonthDay  = info.time.monthDay;
-    prevMonth     = info.time.month;
-    prevYear      = info.time.year;
-    prevField     = (int)info.field;
-    prevAdjusting = info.adjusting;
-    prevUse24hr   = info.use24hr;
-    prevIsAm      = info.time.isAm;
-    prevSyncing   = info.syncing;
 }

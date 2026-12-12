@@ -73,17 +73,18 @@ void TimerView::init(const Info& info) {
     fb.fillScreen(palette::black);
     printCell(fb, titleGrid, 0, 0, "TIMER", 1, palette::grey);
 
-    prevHour        = -1;
-    prevMinutes     = -1;
-    prevSeconds     = -1;
-    prevMs          = -1;
-    prevRemainingMs = -1;
-    prevStartMs     = -1;
-    prevField       = -1;
-    prevEntered     = !info.entered;
-    prevSetting     = !info.setting;
-    prevRunning     = !info.running;
-    prevEnded       = !info.ended;
+    hourValue.reset();
+    minutesValue.reset();
+    secondsValue.reset();
+    msValue.reset();
+    remainingMsValue.reset();
+    startMsValue.reset();
+    fieldValue.reset();
+    enteredValue.reset();
+    settingValue.reset();
+    runningValue.reset();
+    endedValue.reset();
+    blinkOnValue.reset();
 
     update(info);
 }
@@ -102,16 +103,27 @@ void TimerView::update(const Info& info) {
     const int remainingMs = static_cast<int>(info.remaining.toMs());
     const int startMs     = static_cast<int>(info.startDuration.toMs());
 
-    const bool blinkOn          = info.ended && !info.setting && (((millis() / 500) % 2) == 0);
-    const bool blinkChanged     = (blinkOn != prevBlinkOn);
-    const bool endedChanged     = (info.ended != prevEnded);
-    const bool highlightChanged = (info.setting != prevSetting) || ((int)info.field != prevField);
-    const bool timeChanged   = ((int)info.time.h != prevHour) || ((int)info.time.m != prevMinutes) ||
-                               ((int)info.time.s != prevSeconds) || ((int)info.time.ms != prevMs) || highlightChanged ||
-                               endedChanged || blinkChanged;
-    const bool barChanged    = (remainingMs != prevRemainingMs) || (startMs != prevStartMs);
-    const bool footerChanged = (info.setting != prevSetting) || (info.entered != prevEntered) ||
-                               (info.running != prevRunning) || (info.ended != prevEnded);
+    const bool blinkOn = info.ended && !info.setting && (((millis() / 500) % 2) == 0);
+
+    hourValue.update(static_cast<int>(info.time.h));
+    minutesValue.update(static_cast<int>(info.time.m));
+    secondsValue.update(static_cast<int>(info.time.s));
+    msValue.update(static_cast<int>(info.time.ms));
+    remainingMsValue.update(remainingMs);
+    startMsValue.update(startMs);
+    fieldValue.update(static_cast<int>(info.field));
+    enteredValue.update(info.entered);
+    settingValue.update(info.setting);
+    runningValue.update(info.running);
+    endedValue.update(info.ended);
+    blinkOnValue.update(blinkOn);
+
+    const bool highlightChanged = settingValue.changed() || fieldValue.changed();
+    const bool timeChanged      = hourValue.changed() || minutesValue.changed() || secondsValue.changed() ||
+                                  msValue.changed() || highlightChanged || endedValue.changed() ||
+                                  blinkOnValue.changed();
+    const bool barChanged    = remainingMsValue.changed() || startMsValue.changed();
+    const bool footerChanged = settingValue.changed() || enteredValue.changed() || runningValue.changed() || endedValue.changed();
 
     if (timeChanged) {
         fb.fillRect(timeGrid.getBox(), palette::black);
@@ -146,17 +158,4 @@ void TimerView::update(const Info& info) {
         fb.fillRect(footerGrid.getBox(), palette::black);
         drawFooter(fb, footerGrid, info);
     }
-
-    prevHour        = info.time.h;
-    prevMinutes     = info.time.m;
-    prevSeconds     = info.time.s;
-    prevMs          = info.time.ms;
-    prevRemainingMs = remainingMs;
-    prevStartMs     = startMs;
-    prevField       = (int)info.field;
-    prevEntered     = info.entered;
-    prevSetting     = info.setting;
-    prevRunning     = info.running;
-    prevEnded       = info.ended;
-    prevBlinkOn     = blinkOn;
 }

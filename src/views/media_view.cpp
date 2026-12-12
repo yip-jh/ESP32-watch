@@ -98,26 +98,27 @@ void MediaView::init(const Info& info) {
     fb.fillScreen(palette::black);
     printCell(fb, titleGrid, 0, 0, "MEDIA", 1, palette::grey);
 
-    prevMode      = -1;
-    prevConnected = !info.connected;
-    prevBegun     = !info.begun;
+    modeValue.reset();
+    connectedValue.reset();
+    begunValue.reset();
 
     update(info);
 }
 
 void MediaView::update(const Info& info) {
-    const bool modeChanged   = ((int)info.mode != prevMode);
-    const bool connChanged   = (info.connected != prevConnected);
-    const bool begunChanged  = (info.begun != prevBegun);
-    const bool footerChanged = modeChanged || connChanged || begunChanged;
+    modeValue.update(static_cast<int>(info.mode));
+    connectedValue.update(info.connected);
+    begunValue.update(info.begun);
 
-    if (begunChanged) {
+    const bool footerChanged = modeValue.changed() || connectedValue.changed() || begunValue.changed();
+
+    if (begunValue.changed()) {
         fb.fillRect(pairingGrid.getBox(), palette::black);
         if (info.begun)
             printCell(fb, pairingGrid, 0, 0, "PAIRING", 1, palette::grey);
     }
 
-    if (connChanged) {
+    if (connectedValue.changed()) {
         fb.fillRect(connGrid.getBox(), palette::black);
         fb.setFont(font::obel_7pt::bold);
         if (info.connected)
@@ -130,15 +131,11 @@ void MediaView::update(const Info& info) {
     // Spectrum animates continuously while connected, flat otherwise.
     if (info.connected)
         drawSpectrum(fb, specGrid.getBox(), true, oscillators);
-    else if (connChanged)
+    else if (connectedValue.changed())
         drawSpectrum(fb, specGrid.getBox(), false, oscillators);
 
     if (footerChanged) {
         fb.fillRect(footerGrid.getBox(), palette::black);
         drawFooter(fb, footerGrid, info);
     }
-
-    prevMode      = (int)info.mode;
-    prevConnected = info.connected;
-    prevBegun     = info.begun;
 }

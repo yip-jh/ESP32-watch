@@ -4,6 +4,7 @@
 #include "data/duration.hpp"
 #include "programs/stopwatch.hpp"
 #include "other/config.hpp"
+#include "other/state_value.hpp"
 
 class StopwatchView {
 public:
@@ -36,13 +37,13 @@ private:
     Grid lapsGrid;
     Grid footerGrid;
 
-    int prevHour {-1};
-    int prevMinutes {-1};
-    int prevSeconds {-1};
-    int prevMs {-1};
-    int prevLapCount {-1};
-    int prevExcluded {-1};
-    bool prevEntered {false};
-    bool prevRunning {false};
-    bool prevCapped {false};
+    StateValue<int> hourValue;
+    StateValue<int> minutesValue;
+    StateValue<int> secondsValue;
+    StateValue<int> msValue;
+    StateValue<int> lapCountValue;
+    StateValue<int> excludedValue;
+    StateValue<bool> enteredValue;
+    StateValue<bool> runningValue;
+    StateValue<bool> cappedValue;
 };

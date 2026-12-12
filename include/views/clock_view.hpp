@@ -3,6 +3,7 @@
 #include "data/grid.hpp"
 #include "data/time_fields.hpp"
 #include "other/config.hpp"
+#include "other/state_value.hpp"
 
 class ClockView {
 public:
@@ -45,15 +46,15 @@ private:
     Grid modeGrid;
     Grid footerGrid;
 
-    int prevHour24 {-1};
-    int prevMinutes {-1};
-    int prevSeconds {-1};
-    int prevMonthDay {-1};
-    int prevMonth {-1};
-    int prevYear {-1};
-    int prevField {-1};
-    bool prevAdjusting {false};
-    bool prevUse24hr {false};
-    bool prevIsAm {true};
-    bool prevSyncing {false};
+    StateValue<int> hour24Value;
+    StateValue<int> minutesValue;
+    StateValue<int> secondsValue;
+    StateValue<int> monthDayValue;
+    StateValue<int> monthValue;
+    StateValue<int> yearValue;
+    StateValue<int> fieldValue;
+    StateValue<bool> adjustingValue;
+    StateValue<bool> use24hrValue;
+    StateValue<bool> isAmValue;
+    StateValue<bool> syncingValue;
 };

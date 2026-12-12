@@ -58,15 +58,15 @@ void StopwatchView::init(const Info& info) {
     fb.fillScreen(palette::black);
     printCell(fb, titleGrid, 0, 0, "STOPWATCH", 1, palette::grey);
 
-    prevHour     = -1;
-    prevMinutes  = -1;
-    prevSeconds  = -1;
-    prevMs       = -1;
-    prevLapCount = -1;
-    prevExcluded = -1;
-    prevEntered  = !info.entered;
-    prevRunning  = !info.running;
-    prevCapped   = !info.capped;
+    hourValue.reset();
+    minutesValue.reset();
+    secondsValue.reset();
+    msValue.reset();
+    lapCountValue.reset();
+    excludedValue.reset();
+    enteredValue.reset();
+    runningValue.reset();
+    cappedValue.reset();
 
     update(info);
 }
@@ -78,12 +78,20 @@ void StopwatchView::update(const Info& info) {
                               static_cast<unsigned>(info.time.s),
                               static_cast<unsigned>(info.time.ms)};
 
-    const bool timeChanged = ((int)info.time.h != prevHour) || ((int)info.time.m != prevMinutes) ||
-                             ((int)info.time.s != prevSeconds) || ((int)info.time.ms != prevMs) ||
-                             (info.capped != prevCapped);
-    const bool lapsChanged =
-        timeChanged || ((int)info.lapCount != prevLapCount) || ((int)info.excluded != prevExcluded);
-    const bool footerChanged = (info.entered != prevEntered) || (info.running != prevRunning);
+    hourValue.update(static_cast<int>(info.time.h));
+    minutesValue.update(static_cast<int>(info.time.m));
+    secondsValue.update(static_cast<int>(info.time.s));
+    msValue.update(static_cast<int>(info.time.ms));
+    lapCountValue.update(static_cast<int>(info.lapCount));
+    excludedValue.update(static_cast<int>(info.excluded));
+    enteredValue.update(info.entered);
+    runningValue.update(info.running);
+    cappedValue.update(info.capped);
+
+    const bool timeChanged = hourValue.changed() || minutesValue.changed() || secondsValue.changed() ||
+                             msValue.changed() || cappedValue.changed();
+    const bool lapsChanged   = timeChanged || lapCountValue.changed() || excludedValue.changed();
+    const bool footerChanged = enteredValue.changed() || runningValue.changed();
 
     if (timeChanged) {
         fb.fillRect(timeGrid.getBox(), palette::black);
@@ -134,14 +142,4 @@ void StopwatchView::update(const Info& info) {
         fb.fillRect(footerGrid.getBox(), palette::black);
         drawFooter(fb, footerGrid, info);
     }
-
-    prevHour     = info.time.h;
-    prevMinutes  = info.time.m;
-    prevSeconds  = info.time.s;
-    prevMs       = info.time.ms;
-    prevLapCount = (int)info.lapCount;
-    prevExcluded = (int)info.excluded;
-    prevEntered  = info.entered;
-    prevRunning  = info.running;
-    prevCapped   = info.capped;
 }
