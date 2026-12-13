@@ -28,11 +28,19 @@ printCellLeft(Framebuffer& fb, const Grid& grid, int row, int col, const char* t
              TextAlign::LEFT);
 }
 
-static void drawMsBar(Framebuffer& fb, const Box& timeBox, int ms) {
+static void drawLapBar(Framebuffer& fb, const Box& timeBox, unsigned long elapsedMs, unsigned long previousMs) {
     const Box track {Point {timeBox.getOrigin().x, timeBox.getOrigin().y + timeBox.getDimensions().h + 8},
                      Dimensions {timeBox.getDimensions().w, 4}};
     fb.fillRect(track, palette::grey);
-    const int fillW = track.getDimensions().w * ms / 1000;
+
+    // First lap: bar is grey
+    if (previousMs == 0)
+        return;
+
+    // Second lap onward: bar is filled in proportion to the last lap time
+    const int trackW {track.getDimensions().w};
+    const unsigned long long fillW64 {static_cast<unsigned long long>(trackW) * elapsedMs / previousMs};
+    const int fillW {(fillW64 > static_cast<unsigned long long>(trackW)) ? trackW : static_cast<int>(fillW64)};
     if (fillW > 0)
         fb.fillRect(Box {track.getOrigin(), Dimensions {fillW, 4}}, palette::orangered);
 }
@@ -88,8 +96,19 @@ void StopwatchView::update(const Info& info) {
     runningValue.update(info.running);
     cappedValue.update(info.capped);
 
-    const bool timeChanged = hourValue.changed() || minutesValue.changed() || secondsValue.changed() ||
-                             msValue.changed() || cappedValue.changed();
+    // Lap progress is relative to the previous lap; the first lap has no reference
+    unsigned long currentLapMs {0};
+    unsigned long previousLapMs {0};
+    if (info.laps && info.lapCount >= 1) {
+        const size_t lapCount = std::min(info.lapCount, info.laps->size());
+        currentLapMs          = (*info.laps)[lapCount - 1].duration.toMs();
+        if (lapCount >= 2)
+            previousLapMs = (*info.laps)[lapCount - 2].duration.toMs();
+    }
+
+    const bool timeChanged   = hourValue.changed() || minutesValue.changed() || secondsValue.changed()
+                               || msValue.changed() || cappedValue.changed();
+    const bool barChanged    = timeChanged || lapCountValue.changed();
     const bool lapsChanged   = timeChanged || lapCountValue.changed() || excludedValue.changed();
     const bool footerChanged = enteredValue.changed() || runningValue.changed();
 
@@ -105,8 +124,10 @@ void StopwatchView::update(const Info& info) {
                  anchor,
                  TextAlign::LEFT);
         fb.setFont(nullptr);
-        drawMsBar(fb, timeGrid.getBox(), info.time.ms);
     }
+
+    if (barChanged)
+        drawLapBar(fb, timeGrid.getBox(), currentLapMs, previousLapMs);
 
     if (lapsChanged && info.laps) {
         fb.fillRect(lapsGrid.getBox(), palette::black);
