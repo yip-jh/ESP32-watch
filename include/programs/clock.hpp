@@ -29,12 +29,12 @@ private:
     State state {State::UNSET};
     bool syncing {false};
 
+    void setTime(TimeFields tf); ///< Validate tf and set time
+
 public:
     Clock(Stream& s, WiFiConnection& wifi) : Program {s}, connection {wifi} {}
 
-    constexpr const char* getUsage() const override {
-        return "clock [time|state|set|sync]";
-    }
+    constexpr const char* getUsage() const override { return "clock [time|state|set|sync]"; }
 
     constexpr const char* getFullUsage() const override {
         return "clock time                                 | Get time and date \n"
@@ -47,9 +47,9 @@ public:
     void handle(size_t argc, const ArgArray& argv) override;
     void update();
     Clock::State getState() const;
-    void requestSync();          /// Request WiFi connection to connect to the timeserver and sync time
-    void cancelSync();           /// Drop WiFi connection request and abandon time sync
-    void setTime(TimeFields tf); ///< Set time (no verification of tf). Cancels a sync in progress
+    void requestSync();                /// Request WiFi connection to connect to the timeserver and sync time
+    void cancelSync();                 /// Drop WiFi connection request and abandon time sync
+    void manualSetTime(TimeFields tf); ///< Cancel sync in progress, set state to manual and set time
     bool isSyncing() const;
     TimeFields getTimeFields() const;
 };

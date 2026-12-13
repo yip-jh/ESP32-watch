@@ -100,6 +100,7 @@ namespace config {
     /// Maximum chars for the entire text (all lines) printed in one Framebuffer::print() call
     inline constexpr size_t MAX_PRINT_TEXT_LENGTH = 255;
 
-    inline constexpr uint16_t MAX_YEAR     = 2099;
+    inline constexpr int MIN_YEAR          = 2000;
+    inline constexpr int MAX_YEAR          = 2099;
     inline constexpr bool DEFAULT_USE_24HR = false;
 }

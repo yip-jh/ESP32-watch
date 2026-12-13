@@ -32,6 +32,21 @@ inline const char* toMonthString(int tm_mon) {
     }
 }
 
+inline bool isLeapYear(int year) {
+    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+}
+
+inline int daysInMonth(int month, int year) {
+    switch (month) {
+        case 2:  return isLeapYear(year) ? 29 : 28;
+        case 4:
+        case 6:
+        case 9:
+        case 11: return 30;
+        default: return 31;
+    }
+}
+
 /// Contains converted values (correcting tm quirks) and other info for direct usage.
 /// Constructed from a `tm` struct.
 struct TimeFields {
@@ -41,7 +56,7 @@ struct TimeFields {
     int hour24 {0};
     int monthDay {1};
     int month {1};
-    int year {1970};
+    int year {2000};
     // Extra info (derived from the first 6 fields)
     int weekday {0};
     const char* weekdayString {""};

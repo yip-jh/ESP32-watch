@@ -44,6 +44,9 @@ static tm getTm() {
 
 void Clock::init() {
     configTzTime(config::TZ, config::NTP_SERVER);
+
+    // Set year to 2000 on startup
+    setTime(TimeFields {});
 }
 
 void Clock::handle(size_t argc, const ArgArray& argv) {
@@ -86,7 +89,7 @@ void Clock::handle(size_t argc, const ArgArray& argv) {
             return;
         if (!parseInt(argv[7], now.year))
             return;
-        setTime(now);
+        manualSetTime(now);
         return;
     }
 
@@ -127,13 +130,35 @@ void Clock::cancelSync() {
 }
 
 void Clock::setTime(TimeFields tf) {
-    cancelSync();
+    // Reject values out of range
+    if (tf.year < config::MIN_YEAR || tf.year > config::MAX_YEAR || tf.month < 1 || tf.month > 12 || tf.monthDay < 1
+        || tf.monthDay > daysInMonth(tf.month, tf.year) || tf.hour24 < 0 || tf.hour24 > 23 || tf.minutes < 0
+        || tf.minutes > 59 || tf.seconds < 0 || tf.seconds > 59) {
+        stream.println("[CLOCK] Invalid time");
+        return;
+    }
 
     tm t {tf.toTm()};
+
+    // Check failure (mktime returns -1)
+    const time_t seconds = mktime(&t);
+    if (seconds == static_cast<time_t>(-1)) {
+        stream.println("[CLOCK] Failed to convert time");
+        return;
+    }
+
     struct timeval tv {};
-    tv.tv_sec  = mktime(&t);
+    tv.tv_sec  = seconds;
     tv.tv_usec = 0;
-    settimeofday(&tv, nullptr);
+    if (settimeofday(&tv, nullptr) != 0) {
+        stream.println("[CLOCK] Failed to set time");
+        return;
+    }
+}
+
+void Clock::manualSetTime(TimeFields tf) {
+    setTime(tf);
+    cancelSync();
     state = Clock::State::MANUAL;
 }
 

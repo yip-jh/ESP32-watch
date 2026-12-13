@@ -1,21 +1,5 @@
 #include "screens/clock_screen.hpp"
 
-// ======== HELPERS ========
-
-static int daysInMonth(const int month, const int year) {
-    switch (month) {
-        case 2: {
-            const bool isLeapYear = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-            return isLeapYear ? 29 : 28;
-        }
-        case 4:
-        case 6:
-        case 9:
-        case 11: return 30;
-        default: return 31;
-    }
-}
-
 // ======== PRIVATE METHODS ========
 
 void ClockScreen::onFocus() {
@@ -29,6 +13,8 @@ void ClockScreen::onUnfocus() {
 }
 
 void ClockScreen::adjust() {
+    syncRequested = false;
+
     // Center click: change field
     if (buttonManager.isClicked(config::ButtonName::CENTER)) {
         adjustmentField = (adjustmentField == Field::HOURS)      ? Field::MINUTES
@@ -58,9 +44,8 @@ void ClockScreen::adjust() {
 
     // Center hold: save changes and exit adjustment mode
     if (buttonManager.isHeld(config::ButtonName::CENTER)) {
-        clock.setTime(tf);
-        syncRequested = false;
-        adjusting     = false;
+        clock.manualSetTime(tf);
+        adjusting = false;
     }
 
     // Left+right hold: discard changes and exit adjustment mode
@@ -93,7 +78,9 @@ void ClockScreen::adjustField(int change) {
         if (adjustmentField == Field::MONTH)
             value = (value < 1) ? 12 : (value > 12) ? 1 : value;
         else
-            value = (value < 1970) ? config::MAX_YEAR : (value > config::MAX_YEAR) ? 1970 : value;
+            value = (value < config::MIN_YEAR)   ? config::MAX_YEAR
+                    : (value > config::MAX_YEAR) ? config::MIN_YEAR
+                                                 : value;
 
         // then handle invalidation of monthDay
         tf.monthDay   = savedMonthDay; // restore saved uncapped monthDay first
@@ -101,6 +88,8 @@ void ClockScreen::adjustField(int change) {
         if (tf.monthDay > max)
             tf.monthDay = max; // then cap again
     }
+
+    TimeFields::regenerate(tf);
 }
 
 // ======== PUBLIC METHODS ========
