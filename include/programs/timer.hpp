@@ -3,7 +3,7 @@
 #include "programs/program.hpp"
 #include "data/duration.hpp"
 
-/// Single 24-hour timer, maximum 23:59:59
+/// Timer program
 /// Usage:
 /// 1. Set a non-zero duration using `set(duration)`.
 /// 2. Use the timer (`start()`, `pause()`, `press()`, `reset()`).
@@ -30,9 +30,7 @@ private:
 public:
     Timer(Stream& s) : Program {s} {}
 
-    constexpr const char* getUsage() const override {
-        return "timer [state|set|reset|start|pause|dismiss]";
-    }
+    constexpr const char* getUsage() const override { return "timer [state|set|reset|start|pause|dismiss]"; }
 
     constexpr const char* getFullUsage() const override {
         return "timer                    | Get state and current remaining time\n"

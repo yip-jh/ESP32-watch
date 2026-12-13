@@ -5,7 +5,7 @@
 
 #include <array>
 
-/// 24-hour stopwatch with lap function (capped at 23:59:59.999)
+/// Stopwatch with lap function
 /// Can store up to config::STOPWATCH_MAX_LAPS laps, truncates earliest laps past maximum.
 /// Usage:
 /// 1. Call update() regularly to update elapsed time.
@@ -28,7 +28,7 @@ public:
     using LapArray = std::array<Lap, config::STOPWATCH_MAX_LAPS>;
 
 private:
-    const unsigned long maxMs {24UL * 60 * 60 * 1000 - 1}; ///< Maximum storable ms
+    static constexpr unsigned long maxMs {config::STOPWATCH_MAX_HOURS * 60UL * 60 * 1000 - 1}; ///< Maximum storable ms
 
     unsigned long elapsedTotalMs {}; ///< Total elapsed time, excludes paused time
     unsigned long elapsedLapMs {};   ///< Current lap elapsed time, excludes paused time
@@ -44,9 +44,7 @@ private:
 public:
     Stopwatch(Stream& s) : Program {s} {}
 
-    constexpr const char* getUsage() const override {
-        return "stopwatch [state|start|stop|reset|lap]";
-    }
+    constexpr const char* getUsage() const override { return "stopwatch [state|start|stop|reset|lap]"; }
 
     constexpr const char* getFullUsage() const override {
         return "stopwatch       | Get current stopwatch state, total and lap time\n"

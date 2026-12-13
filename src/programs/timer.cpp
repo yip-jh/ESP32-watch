@@ -65,8 +65,8 @@ void Timer::handle(size_t argc, const ArgArray& argv) {
             int minutes;
             int seconds;
 
-            if (!parseInt(argv[2], hours) || hours < 0 || hours > 23)
-                stream.println("<hh> is invalid or outside valid range (0-23)");
+            if (!parseInt(argv[2], hours) || hours < 0 || hours >= config::TIMER_MAX_HOURS)
+                stream.printf("<hh> is invalid or outside valid range (0-%lu)\n", config::TIMER_MAX_HOURS - 1);
             else if (!parseInt(argv[3], minutes) || minutes < 0 || minutes > 59)
                 stream.println("<mm> is invalid or outside valid range (0-59)");
             else if (!parseInt(argv[4], seconds) || seconds < 0 || seconds > 59)
@@ -115,6 +115,9 @@ void Timer::handle(size_t argc, const ArgArray& argv) {
 }
 
 void Timer::set(Duration d) {
+    if (d.h >= config::TIMER_MAX_HOURS)
+        d.h = static_cast<uint8_t>(config::TIMER_MAX_HOURS - 1);
+
     startDuration = d;
     reset();
 }
@@ -157,7 +160,7 @@ Duration Timer::getRemainingTime() {
     if (state == State::RUNNING)
         updateRemainingTime();
 
-    return Duration::fromMs(remainingMs);
+    return Duration::fromMs(remainingMs, config::TIMER_MAX_HOURS);
 }
 
 Timer::State Timer::getState() const {

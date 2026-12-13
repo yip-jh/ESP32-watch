@@ -15,7 +15,7 @@ void TimerScreen::adjustField(int direction) {
     uint8_t& value = (adjustmentField == Field::HOURS)     ? localDuration.h
                      : (adjustmentField == Field::MINUTES) ? localDuration.m
                                                            : localDuration.s;
-    const int max  = (adjustmentField == Field::HOURS) ? 24 : 60;
+    const int max  = (adjustmentField == Field::HOURS) ? config::TIMER_MAX_HOURS : 60;
     value          = static_cast<uint8_t>((value + direction + max) % max);
 }
 

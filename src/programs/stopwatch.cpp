@@ -113,7 +113,7 @@ void Stopwatch::update() {
         referenceMs = now;
 
         // Update entry in laps array
-        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
+        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs, config::STOPWATCH_MAX_HOURS)};
     }
 }
 
@@ -152,7 +152,7 @@ void Stopwatch::reset() {
 void Stopwatch::lap() {
     if (state == State::RUNNING) {
         // Add current elapsedLapMs to current lap
-        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs)};
+        laps[lapCount - 1] = Lap {currentLapNumber, Duration::fromMs(elapsedLapMs, config::STOPWATCH_MAX_HOURS)};
         elapsedLapMs       = 0;
         lapCount++;
         currentLapNumber++;
@@ -160,7 +160,8 @@ void Stopwatch::lap() {
         // If at max, shift laps left by 1 before adding new lap
 
         if (lapCount > config::STOPWATCH_MAX_LAPS) {
-            for (size_t i = 1; i < config::STOPWATCH_MAX_LAPS; ++i) laps[i - 1] = laps[i];
+            for (size_t i = 1; i < config::STOPWATCH_MAX_LAPS; ++i)
+                laps[i - 1] = laps[i];
             lapCount = config::STOPWATCH_MAX_LAPS;
         }
 
@@ -171,7 +172,7 @@ void Stopwatch::lap() {
 }
 
 Duration Stopwatch::getTime() const {
-    return Duration::fromMs(elapsedTotalMs);
+    return Duration::fromMs(elapsedTotalMs, config::STOPWATCH_MAX_HOURS);
 }
 
 const Stopwatch::LapArray& Stopwatch::getLaps() const {

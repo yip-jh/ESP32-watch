@@ -1,18 +1,18 @@
 #pragma once
 #include <cstdint>
 
-/// Struct for hours, minutes, seconds and milliseconds, capped at 23:59:59.999
+/// Struct for hours, minutes, seconds and milliseconds.
 struct Duration {
     uint16_t ms {};
     uint8_t s {};
     uint8_t m {};
     uint8_t h {};
 
-    static Duration fromMs(unsigned long ms) {
+    static Duration fromMs(unsigned long ms, unsigned long maxHours) {
         Duration out {};
-        constexpr unsigned long msInOneDay = 24UL * 60 * 60 * 1000;
-        if (ms >= msInOneDay)
-            ms = msInOneDay - 1;
+        const unsigned long maxMs = (maxHours * 60UL * 60 * 1000 - 1);
+        if (ms > maxMs)
+            ms = maxMs;
 
         // Fill fields
         out.h  = ms / (60UL * 60 * 1000);
@@ -24,7 +24,5 @@ struct Duration {
         return out;
     }
 
-    unsigned long toMs() const {
-        return ((h * 60UL + m) * 60 + s) * 1000 + ms;
-    }
+    unsigned long toMs() const { return ((h * 60UL + m) * 60 + s) * 1000 + ms; }
 };
